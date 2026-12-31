@@ -1,0 +1,102 @@
+{
+  "name": "@johnmorrisdotca/tsumiki-bricks",
+  "version": "0.1.0",
+  "description": "Tsumiki Bricks 積み木: toy bricks for three.js. Houses, trees, boats and jointed animals brick by brick, any picture live in bricks, and clock digits.",
+  "keywords": [
+    "bricks",
+    "toy-bricks",
+    "building-blocks",
+    "threejs",
+    "webgl",
+    "3d-models",
+    "procedural",
+    "animals",
+    "clock",
+    "mosaic",
+    "typescript",
+    "ブロック",
+    "積み木",
+    "3Dモデル"
+  ],
+  "homepage": "https://johnmorrisdotca.github.io/tsumiki-bricks/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/johnmorrisdotca/tsumiki-bricks.git"
+  },
+  "bugs": {
+    "url": "https://github.com/johnmorrisdotca/tsumiki-bricks/issues"
+  },
+  "author": "John Morris",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./three": {
+      "types": "./dist/three.d.ts",
+      "import": "./dist/three.js",
+      "default": "./dist/three.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.json",
+    "lint": "biome lint .",
+    "typecheck": "tsc -p tsconfig.check.json && tsc -p tsconfig.tools.json",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:package": "pnpm build && node scripts/check-package.ts",
+    "test:demo": "pnpm site && playwright test",
+    "test:usage": "pnpm build && node scripts/check-usage.ts",
+    "test:freeze": "pnpm site && playwright test freeze",
+    "check:lines": "node scripts/check-max-lines.mjs",
+    "check:static": "pnpm lint && pnpm check:lines && pnpm typecheck && pnpm test:package",
+    "check": "pnpm check:static && pnpm test:coverage",
+    "verify": "pnpm check && pnpm test:demo",
+    "dev": "pnpm build && vite",
+    "site": "pnpm build && vite build",
+    "prepublishOnly": "pnpm check"
+  },
+  "peerDependencies": {
+    "three": ">=0.170.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "packageManager": "pnpm@10.34.10",
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@biomejs/biome": "2.6.10",
+    "@johnmorrisdotca/kazoku-ui": "^2.7.0",
+    "@playwright/test": "1.64.0",
+    "@types/node": "^24.19.5",
+    "@types/three": "0.186.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "three": "0.186.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6",
+    "vitest": "5.1.2"
+  },
+  "peerDependenciesMeta": {
+    "three": {
+      "optional": true
+    }
+  }
+}

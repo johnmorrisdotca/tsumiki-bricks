@@ -1,0 +1,14 @@
+node_modules/
+dist/
+site/
+.docs-examples/
+.usage/
+test-results/
+playwright-report/
+*.tgz
+.cache/
+.DS_Store
+coverage/
+.env*
+!.env.example
+.vitest-reports/
