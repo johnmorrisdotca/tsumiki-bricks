@@ -3,7 +3,7 @@ import { COUNT_SCRIPT, canvasSize, gpuObjects, readCounts } from "@johnmorrisdot
 import { expect, type Page, test } from "@playwright/test";
 
 const shows = (page: Page, show: string) =>
-  expect(page.locator("#stage")).toHaveAttribute("data-shows", new RegExp(`^show=${show}&`), { timeout: 60_000 });
+  expect(page.locator("#scene")).toHaveAttribute("data-shows", show, { timeout: 60_000 });
 async function drew(page: Page, ms: number) {
   const before = await readCounts(page);
   await page.waitForTimeout(ms);
@@ -19,12 +19,12 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("nothing is drawn at rest, and one frame waits at a time while it is turned", async ({ page }) => {
-  await page.goto("/?show=rowing-boat");
+  await page.goto("/rowing-boat/");
   await shows(page, "rowing-boat");
   await page.waitForTimeout(1500);
   expect((await drew(page, 1200)).draws).toBe(0);
   const before = await readCounts(page);
-  await page.locator("#stage canvas").hover();
+  await page.locator("#scene").hover();
   await page.mouse.down();
   for (let i = 1; i < 12; i++) await page.mouse.move(400 + i * 12, 400);
   await page.mouse.up();
@@ -37,7 +37,7 @@ test("nothing is drawn at rest, and one frame waits at a time while it is turned
 });
 
 test("nothing is drawn out of sight", async ({ page }) => {
-  await page.goto("/?show=rowing-boat");
+  await page.goto("/rowing-boat/");
   await shows(page, "rowing-boat");
   await page.evaluate(() => {
     const space = document.createElement("div");
@@ -46,17 +46,17 @@ test("nothing is drawn out of sight", async ({ page }) => {
     scrollTo(0, 6000);
   });
   await page.waitForTimeout(1500);
-  await page.evaluate(() => document.querySelector<HTMLElement>("#night")?.click());
+  await page.evaluate(() => document.querySelector<HTMLElement>('#light [data-value="night"]')?.click());
   await page.waitForTimeout(800);
   expect((await drew(page, 1200)).draws).toBe(0);
 });
 
 test("changing models gives back what they took", async ({ page }) => {
-  await page.goto("/?show=rowing-boat");
+  await page.goto("/rowing-boat/");
   await shows(page, "rowing-boat");
   const round = async () => {
     for (const show of ["tugboat", "dhow", "sailboat", "rowing-boat"]) {
-      await page.locator(`#models [data-name="${show}"]`).click();
+      await page.locator(`#cards [data-value="${show}"]`).click();
       await shows(page, show);
       await page.waitForTimeout(600);
     }
@@ -70,7 +70,7 @@ test("changing models gives back what they took", async ({ page }) => {
 
 test("the canvas keeps to its budget on a 5K screen", async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 2 });
-  await page.goto("/?show=rowing-boat");
+  await page.goto("/rowing-boat/");
   await shows(page, "rowing-boat");
   const { pixels, side } = await canvasSize(page);
   expect(pixels).toBeLessThanOrEqual(6_100_000);
@@ -79,7 +79,7 @@ test("the canvas keeps to its budget on a 5K screen", async ({ browser }) => {
 });
 
 test("while it moves, one frame waits at a time, and it stops when told to or out of sight", async ({ page }) => {
-  await page.goto("/?show=chromis&move=1");
+  await page.goto("/chromis/?move=1");
   await shows(page, "chromis");
   await page.waitForTimeout(1500);
   const moving = await drew(page, 1200);

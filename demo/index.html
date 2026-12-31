@@ -1,33 +1,74 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tsumiki Bricks · toy bricks for three.js</title>
-<meta name="description" content="Toy bricks for three.js: jointed animals, houses, trees and boats brick by brick, any picture live in bricks, and clock digits.">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./demo.css">
-</head>
-<body>
-<header class="top">
-<kazoku-page-header meta name="Tsumiki Bricks" name-ja="積み木 Tsumiki Bricks" what="Toy bricks in 3D" what-ja="3Dのおもちゃのブロック" description="Toy bricks for three.js: jointed animals, houses, trees and boats brick by brick, any picture live in bricks, and clock digits." description-ja="three.jsで使えるおもちゃのブロック。関節で動く生き物、家、木、船のほか、画像をそのままブロックで見せる壁や時計の数字も作れます。">Tsumiki Bricks</kazoku-page-header>
-<div class="tools"><kazoku-language-picker address></kazoku-language-picker><kazoku-theme-switch address></kazoku-theme-switch></div>
-</header>
-<main>
-  <h1 id="title-word">Choose what to build</h1>
-  <fieldset id="kinds" class="row"></fieldset>
-  <fieldset id="models" class="row"></fieldset>
-  <div id="stage" role="img" aria-label="A model of bricks"></div>
-  <p id="state" class="hint" role="status"></p>
-  <div class="bar">
-    <button type="button" class="fam-button" id="move">Move</button>
-    <button type="button" class="fam-button" id="build">Build it again</button>
-    <button type="button" class="fam-button" id="night">Night</button>
-    <label id="own" class="fam-button" hidden><span id="own-word">Use your own picture</span><input type="file" id="file" accept="image/*"></label>
-  </div>
-  <section aria-labelledby="name"><h2 id="name">Model</h2><p id="about"></p></section>
-  <section><h2 id="use-word">Put it in your page</h2><kazoku-embed-panel id="use" kinds="module react vue svelte angular iframe" sizes="320 480 640" size="640" aspect="0.6" address></kazoku-embed-panel></section>
-</main>
-<kazoku-page-credits credits="Every model is made in code. Not affiliated with any maker of toy bricks." credits-ja="モデルはすべてコードで作りました。ブロック玩具のメーカーとは関係ありません。" href="https://github.com/johnmorrisdotca/tsumiki-bricks/blob/main/NOTICE.md"></kazoku-page-credits>
-<script type="module" src="./demo.ts"></script>
-</body>
+  <head>
+    <!--family:head-->
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="family.css" />
+    <link rel="stylesheet" href="demo.css" />
+  </head>
+  <body>
+    <main>
+      <!--family:header-->
+      <!--family:tabs-->
+      <!--tab:browse-->
+      <h2 class="fam-sr" data-say="choose">Choose a model</h2>
+      <div id="filter-bar">
+        <div class="search-row">
+          <input class="fam-field" autocomplete="off" type="search" id="find" data-say-label="find" data-say-placeholder="searchExample" aria-label="Search the models" />
+          <span id="result-count" role="status"></span>
+          <button type="button" class="fam-button" id="clear" data-say="clear">Clear</button>
+        </div>
+        <div class="kinds" id="kinds" role="group" data-say-label="kind">{{KINDS}}</div>
+      </div>
+      <div class="browse">
+        <section class="fam-panel stage" aria-labelledby="name">
+          <div class="view"><canvas id="scene" class="sky" tabindex="0" role="img"></canvas><p id="no3d" hidden data-say="no3d">This browser cannot show 3D.</p></div>
+          <div class="caption">
+            <h3 id="name">Clownfish</h3>
+            <p id="about"></p>
+          </div>
+          <div class="tools">
+            <kazoku-view-controls id="turn" for="scene" tilt="0" tilt-max="60" zoom-min="0.6" zoom-max="8" layout="compact" zooming="focus"></kazoku-view-controls>
+            <p class="fam-fine" id="hint" data-say="turnHint">Drag to turn it. Pinch or scroll to zoom.</p>
+            <div class="fam-row">
+              <div class="fam-seg" id="light" role="group" data-say-label="light"><button type="button" data-value="day" data-say="day">Day</button><button type="button" data-value="night" data-say="night">Night</button></div>
+              <button type="button" class="fam-button" id="move" aria-pressed="false" data-say="move">Move</button>
+              <button type="button" class="fam-button" id="build" data-say="build">Build it again</button>
+              <button type="button" class="fam-button" id="own" data-say="own" hidden>Use your own picture</button>
+              <input type="file" id="file" accept="image/*" hidden data-say-label="own" aria-label="Use your own picture" />
+            </div>
+          </div>
+        </section>
+        <aside class="fam-panel chooser" aria-labelledby="choose-h">
+          <h3 class="fam-sr" id="choose-h" data-say="choose">Choose a model</h3>
+          <div class="cards" id="cards" role="group" data-say-label="choose">{{CARDS}}</div>
+        </aside>
+      </div>
+      <div class="chosen">
+        <section class="fam-panel" aria-labelledby="details-h">
+          <h3 id="details-h" data-say="details">Details</h3>
+          <dl class="facts" id="facts"></dl>
+        </section>
+        <section class="fam-panel" aria-labelledby="code-h">
+          <h3 id="code-h" data-say="code">Use it in your code</h3>
+          <pre><code id="import"></code></pre>
+          <div class="fam-actions"><button type="button" class="fam-button" data-primary="true" id="copy" data-family-copy="" data-say="copy">Copy</button></div>
+        </section>
+      </div>
+      <!--tab:colours-->
+      <p data-say="coloursLede">The colours of the plastic, by the names that the code takes. Any other hex colour works too.</p>
+      <ul class="colours">{{COLOURS}}</ul>
+      <!--tab:use-->
+      <p data-say="useLede">Put a model in your own page.</p>
+      <!--family:install-->
+      <kazoku-embed-panel id="panel" heading kinds="html module iframe" sizes="320 480 640" size="480" aspect="0.66" docs-href="docs/"></kazoku-embed-panel>
+      <!--/family:tabs-->
+      <!--frame:credits-->
+      <!--family:unreviewed-->
+      <!--family:footer-->
+    </main>
+    <!--family:script-->
+    <script type="module" src="kazoku-parts.js"></script>
+    <script type="module" src="demo.js"></script>
+  </body>
 </html>

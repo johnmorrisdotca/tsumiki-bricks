@@ -1,4 +1,4 @@
-// What an address asks for: ?show=tugboat&move=1&night=1
+// What an address asks for: /tugboat/?move=1&night=1 on the page, embed.html?show=tugboat&move=1&night=1 in a frame.
 import { type AnimalId, isAnimalId, isThingId, type ThingId } from "../src/index.ts";
 
 export type Show = AnimalId | ThingId | "picture" | "clock";
@@ -10,10 +10,10 @@ export interface Choice {
 export const isShow = (name: string): name is Show =>
   isAnimalId(name) || isThingId(name) || name === "picture" || name === "clock";
 
-/** `still` is for people who asked for less movement: then nothing moves until they say so. */
-export function choiceFrom(search: string, still = false): Choice {
+/** What `path` or `?show=` names. `still` is for people who asked for less movement: then nothing moves until they say so. */
+export function choiceFrom(search: string, still = false, path = ""): Choice {
   const asked = new URLSearchParams(search);
-  const show = asked.get("show") ?? "";
+  const show = path.split("/").findLast(isShow) ?? asked.get("show") ?? "";
   const move = asked.get("move");
   return {
     show: isShow(show) ? show : "clownfish",

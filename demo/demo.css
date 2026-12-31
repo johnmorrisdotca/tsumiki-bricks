@@ -1,131 +1,252 @@
-@import "@johnmorrisdotca/kazoku-ui/family.css";
-body {
-  margin: 0;
+/* What is Tsumiki Bricks' own on the family's pages. */
+.sky {
+  background: linear-gradient(#a9d3e2, #e3f1f3);
+  border-radius: 10px;
 }
-.top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 20px;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 10px 16px;
-  box-sizing: border-box;
+:root[data-theme="dark"] .sky {
+  background: #1c2b3c;
 }
-.top kazoku-page-header {
-  flex: 1 1 260px;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sky {
+    background: #1c2b3c;
+  }
 }
-.tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
+
+#filter-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
 }
-main {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 16px 24px;
-  box-sizing: border-box;
-}
-h1 {
-  margin: 6px 0 8px;
-  font-size: 1.3rem;
-}
-h2 {
-  font-size: 1.2rem;
-}
-a {
-  color: inherit;
-}
-main button,
-#facts {
-  border-collapse: collapse;
-}
-#facts th,
-#facts td {
-  padding: 6px 14px 6px 0;
-  border-bottom: 1px solid var(--line, currentColor);
-  text-align: left;
-  vertical-align: top;
-  font-weight: normal;
-  overflow-wrap: anywhere;
-}
-#facts th {
-  color: var(--muted);
-}
-h3 {
-  font-size: 1rem;
-}
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  min-width: 0;
-  margin: 0 0 10px;
-  padding: 0;
-  border: 0;
-}
-#stage {
-  height: min(60vh, 600px);
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: #9fbccd;
-}
-#stage canvas {
-  display: block;
-}
-.hint {
-  margin: 6px 0 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-.bar .row {
-  margin: 0;
-}
-.bar {
+.search-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin: 10px 0;
 }
-#facts {
-  border-collapse: collapse;
+#find {
+  flex: 1 1 18rem;
 }
-#facts th,
-#facts td {
-  padding: 6px 14px 6px 0;
-  border-bottom: 1px solid var(--line, currentColor);
-  text-align: left;
-  vertical-align: top;
-  font-weight: normal;
-  overflow-wrap: anywhere;
-}
-#facts th {
+#result-count,
+.choice-count {
   color: var(--muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
 }
-h3 {
-  font-size: 1rem;
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
 }
-@media (max-width: 600px) {
-  #stage {
-    height: 46vh;
-  }
+.kinds button {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 6px;
+  text-align: left;
+  font-size: 0.9rem;
+  line-height: 1.2;
 }
-#own {
-  position: relative;
-  cursor: pointer;
+.kinds button[aria-pressed="true"] .choice-count {
+  color: var(--ink);
 }
-#own[hidden] {
+.kinds img {
+  width: 40px;
+  height: 40px;
+}
+
+/* Browse: the chosen model large, and beside it (under it on a phone) a block of the same height to choose from. */
+.browse {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.browse > .fam-panel,
+.chosen > .fam-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+.view {
+  height: clamp(320px, 100vh - 500px, 620px);
+}
+#scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+#scene[hidden] {
   display: none;
 }
-#own input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
+.caption h3,
+.caption p,
+.tools .fam-fine {
+  margin: 0;
+}
+.caption h3 {
+  font-size: 1.25rem;
+}
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* The chooser takes no height of its own on a desk: it is as tall as the stage beside it, and its cards scroll. */
+.chooser {
+  contain: size;
+}
+.cards {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 6px;
+  padding: 3px;
+}
+.cards button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  padding: 6px 4px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
   cursor: pointer;
 }
-#own:focus-within {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
+.cards button[hidden] {
+  display: none;
+}
+.cards button[aria-pressed="true"] {
+  border-color: var(--on);
+  box-shadow: inset 0 0 0 2px var(--on);
+}
+.cards img {
+  width: 84px;
+  max-width: 100%;
+  height: auto;
+}
+.card-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  word-break: auto-phrase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.chosen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.chosen h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.facts {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.facts > div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 8px;
+}
+.facts dt {
+  color: var(--muted);
+}
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+pre {
+  margin: 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.78rem;
+}
+pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.colours {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.colours li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 0 10px;
+}
+.colours i {
+  grid-row: span 2;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+.colours span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+@media (max-width: 900px) {
+  .kinds {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .browse,
+  .chosen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .view {
+    height: 320px;
+  }
+  .chooser {
+    contain: none;
+    height: 440px;
+  }
+}
+@media (max-width: 560px) {
+  .kinds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kinds button {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    min-height: 44px;
+  }
+  .kinds img {
+    width: 32px;
+    height: 32px;
+  }
 }

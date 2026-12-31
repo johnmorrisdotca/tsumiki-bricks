@@ -1,8 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
-const shows = (page: Page, address: string) =>
-  expect(page.locator("#stage")).toHaveAttribute("data-shows", address, { timeout: 60_000 });
+const shows = (page: Page, show: string) =>
+  expect(page.locator("#scene")).toHaveAttribute("data-shows", show, { timeout: 60_000 });
+const drawn = async (page: Page, show: string) => {
+  await shows(page, show);
+  await expect(page.locator("#scene[data-still]")).toBeVisible({ timeout: 60_000 });
+};
 let wrong: string[] = [];
 test.beforeEach(({ page }) => {
   wrong = [];
@@ -18,45 +22,45 @@ test.afterEach(() => {
   expect(wrong).toEqual([]);
 });
 
-test("shows a model of every kind and keeps the choice in the address", async ({ page }) => {
+test("a kind narrows the cards, and a card changes the model and the address", async ({ page }) => {
   await page.goto("/");
-  await shows(page, "show=clownfish&move=0");
-  for (const [kind, first] of [
-    ["shark", "leopard-shark"],
-    ["house", "town-house"],
-    ["boat", "sailboat"],
-    ["reef", "reef"],
-    ["clock", "clock"],
-    ["picture", "picture"],
-  ]) {
-    await page.locator(`#kinds [data-name="${kind}"]`).click();
-    await shows(page, `show=${first}&move=0`);
-    expect(page.url()).toContain(`show=${first}`);
-  }
-  await expect(page.locator("#own")).toBeVisible();
-  await page.locator('#kinds [data-name="boat"]').click();
-  await page.locator('#models [data-name="tugboat"]').click();
-  await page.locator("#night").click();
+  await shows(page, "clownfish");
+  await page.locator('#kinds [data-value="boat"]').click();
+  await expect(page.locator("#cards button:visible")).toHaveCount(5);
+  await page.locator('#cards [data-value="tugboat"]').click();
+  await shows(page, "tugboat");
+  await page.locator('#light [data-value="night"]').click();
   await page.locator("#move").click();
-  await shows(page, "show=tugboat&move=1&night=1");
-  await expect(page.locator("#night")).toHaveText("Day");
-  await expect(page.locator("#move")).toHaveText("Hold still");
+  await expect(page).toHaveURL(/\/tugboat\/\?.*night=1/);
+  await expect(page).toHaveURL(/move=1/);
+  await expect(page.locator("#move")).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await shows(page, "tugboat");
+  await expect(page.locator('#light [data-value="night"]')).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the search finds by name in either language, and clears", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#find").fill("サメ");
+  await expect(page.locator("#cards button:visible")).toHaveCount(4);
+  await page.locator("#find").fill("no such thing");
+  await expect(page.locator("#cards button:visible")).toHaveCount(0);
+  await page.locator("#clear").click();
+  await expect(page.locator("#result-count")).toHaveText("54 of 54 models");
 });
 
 for (const show of ["town-house", "jellyfish", "dragon", "picture", "clock"]) {
-  test(`${show} is drawn, and it is not one flat colour`, async ({ page }) => {
+  test(`${show} is drawn in a frame, and it is not one flat colour`, async ({ page }) => {
     await page.goto(`/embed.html?show=${show}`);
-    await shows(page, show);
-    await page.waitForTimeout(1500);
-    expect((await page.locator("#stage canvas").screenshot()).length).toBeGreaterThan(12_000);
+    await drawn(page, show);
+    expect((await page.locator("#scene").screenshot()).length).toBeGreaterThan(12_000);
   });
 }
 
 test("a picture of one's own becomes a wall of bricks", async ({ page }) => {
-  await page.goto("/?show=picture");
-  await shows(page, "show=picture&move=0");
-  await page.waitForTimeout(1200);
-  const before = await page.locator("#stage canvas").screenshot();
+  await page.goto("/picture/");
+  await drawn(page, "picture");
+  const before = await page.locator("#scene").screenshot();
   const red = await page.evaluate(() => {
     const canvas = document.createElement("canvas");
     [canvas.width, canvas.height] = [64, 64];
@@ -70,26 +74,36 @@ test("a picture of one's own becomes a wall of bricks", async ({ page }) => {
   await page
     .locator("#file")
     .setInputFiles({ name: "red.png", mimeType: "image/png", buffer: Buffer.from(red, "base64") });
-  await page.waitForTimeout(1200);
-  expect((await page.locator("#stage canvas").screenshot()).equals(before)).toBe(false);
+  await expect
+    .poll(async () => (await page.locator("#scene").screenshot()).equals(before), { timeout: 20_000 })
+    .toBe(false);
 });
 
 test("reads in Japanese", async ({ page }) => {
-  await page.goto("/?show=octopus&lang=ja");
-  await shows(page, "show=octopus&move=0");
-  await expect(page.locator("#title-word")).toHaveText("作るものを選ぶ");
+  await page.goto("/octopus/?lang=ja");
+  await shows(page, "octopus");
   await expect(page.locator("#name")).toHaveText("タコ");
   await expect(page.locator("#move")).toHaveText("動かす");
+  await expect(page.locator('#cards [data-value="koi"] .card-name')).toHaveText("錦鯉（紅白）");
 });
 
-for (const theme of ["light", "dark"]) {
-  test(`has no accessibility faults, and no sideways scroll, in ${theme}`, async ({ page }) => {
-    await page.goto(`/?theme=${theme}&show=picture`);
-    await shows(page, "show=picture&move=0");
-    const found = await new AxeBuilder({ page }).analyze();
-    expect(found.violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target).join(" | ")}`)).toEqual(
-      [],
-    );
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  });
-}
+test("the panel writes the code for the model on show", async ({ page }) => {
+  await page.goto("/tugboat/");
+  await shows(page, "tugboat");
+  await page.getByRole("tab", { name: "Use it" }).click();
+  await expect(page.locator("kazoku-embed-panel")).toContainText('thing("tugboat")');
+});
+
+for (const theme of ["light", "dark"] as const)
+  for (const path of ["picture/", "colours/", "use/"]) {
+    test(`${path} has no accessibility faults, and no sideways scroll, in ${theme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: theme });
+      await page.goto(`/${path}`);
+      await shows(page, path === "picture/" ? "picture" : "clownfish");
+      const found = await new AxeBuilder({ page }).analyze();
+      expect(
+        found.violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target).join(" | ")}`),
+      ).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    });
+  }

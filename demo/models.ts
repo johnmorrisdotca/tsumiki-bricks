@@ -18,12 +18,12 @@ import type { Show } from "./choice.ts";
 
 export interface Shown {
   root: Object3D;
-  /** false for what is looked at from the front, such as the clock */ round: boolean;
-  /** the part that the window is about, if that is not all of it */ within?: Box3;
-  /** Puts it in the pose of that second; true if it wants another frame even when the page holds still. */ update(
-    seconds: number,
-    renderer: WebGLRenderer,
-  ): boolean;
+  /** False for what is looked at from the front, such as the clock. */
+  round: boolean;
+  /** The part whose size is told, if that is not all of it: a boat without its sea. */
+  within?: Box3;
+  /** Puts it in the pose of that second; true if it wants another frame even when the page holds still. */
+  update(seconds: number, renderer: WebGLRenderer): boolean;
   build(seconds: number): void;
   night(on: boolean): void;
   dispose(): void;
@@ -89,17 +89,17 @@ function water() {
   camera.position.z = 42;
   const all = (
     [
-      ["clownfish", 0.75, 2, 1],
-      ["blue-tang", 0.7, -6, 0.8],
-      ["sea-turtle", 0.8, 7, 0.45],
-      ["great-white", 0.7, 0, 0.5],
-      ["angelfish", 0.7, -8, 0.6],
+      ["clownfish", 0.75, 1, 1, 27],
+      ["blue-tang", 0.7, -6, 0.8, 42],
+      ["sea-turtle", 0.8, 7, 0.45, 48],
+      ["great-white", 0.7, 11, 0.5, 18],
+      ["angelfish", 0.7, -7, 0.6, 15],
     ] as const
-  ).map(([id, size, y, speed], i) => {
+  ).map(([id, size, y, speed, start]) => {
     const one = animal(id);
     one.root.scale.setScalar(size);
     scene.add(one.root);
-    return { one, y, speed, z: id === "great-white" ? -14 : 0, start: i * 17 + 20 };
+    return { one, y, speed, z: id === "great-white" ? -14 : 0, start };
   });
   return {
     texture: target.texture,
