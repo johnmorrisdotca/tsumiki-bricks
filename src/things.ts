@@ -31,7 +31,16 @@ const MAKE: Record<ThingId, (b: Bricks) => void> = {
   },
   "timber-house"(b) {
     lawn(b, 12, GRASS);
-    house(b, -6, 0, -5, { w: 12, d: 8, floors: 2, wall: "bone", roof: "dark", beams: "brown", door: "brown", top: "eaves" });
+    house(b, -6, 0, -5, {
+      w: 12,
+      d: 8,
+      floors: 2,
+      wall: "bone",
+      roof: "dark",
+      beams: "brown",
+      door: "brown",
+      top: "eaves",
+    });
     peg(b, 7, 0, 6, "orange", "green");
   },
   shop(b) {

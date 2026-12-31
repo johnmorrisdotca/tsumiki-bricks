@@ -1,5 +1,17 @@
 // What stands in the window for each choice, and how it moves.
-import { Box3, CanvasTexture, Color, HemisphereLight, type Object3D, PerspectiveCamera, Scene, SRGBColorSpace, type Texture, WebGLRenderTarget, type WebGLRenderer } from "three";
+import {
+  Box3,
+  CanvasTexture,
+  Color,
+  HemisphereLight,
+  type Object3D,
+  PerspectiveCamera,
+  Scene,
+  SRGBColorSpace,
+  type Texture,
+  type WebGLRenderer,
+  WebGLRenderTarget,
+} from "three";
 import { isAnimalId, isThingId, THINGS } from "../src/index.ts";
 import { type AnimalModel, animal, Bricks, brickPicture, digits, sea, thing } from "../src/three.ts";
 import type { Show } from "./choice.ts";
@@ -8,7 +20,10 @@ export interface Shown {
   root: Object3D;
   /** false for what is looked at from the front, such as the clock */ round: boolean;
   /** the part that the window is about, if that is not all of it */ within?: Box3;
-  /** Puts it in the pose of that second; true if it wants another frame even when the page holds still. */ update(seconds: number, renderer: WebGLRenderer): boolean;
+  /** Puts it in the pose of that second; true if it wants another frame even when the page holds still. */ update(
+    seconds: number,
+    renderer: WebGLRenderer,
+  ): boolean;
   build(seconds: number): void;
   night(on: boolean): void;
   dispose(): void;
@@ -16,7 +31,19 @@ export interface Shown {
 const BUILD = 4;
 
 function swimmer(one: AnimalModel): Shown {
-  return { root: one.root, round: true, update: (seconds) => { one.update(seconds); return false; }, build: () => undefined, night: (on) => { one.shared.uNight.value = Number(on); }, dispose: () => one.dispose() };
+  return {
+    root: one.root,
+    round: true,
+    update: (seconds) => {
+      one.update(seconds);
+      return false;
+    },
+    build: () => undefined,
+    night: (on) => {
+      one.shared.uNight.value = Number(on);
+    },
+    dispose: () => one.dispose(),
+  };
 }
 
 function built(bricks: Bricks, afloat: boolean): Shown {
@@ -29,7 +56,9 @@ function built(bricks: Bricks, afloat: boolean): Shown {
   }
   let [from, secs] = [0, 0];
   return {
-    root: bricks.root, round: true, within,
+    root: bricks.root,
+    round: true,
+    within,
     update(seconds) {
       bricks.update(seconds - from);
       return secs > 0 && seconds - from < secs + 1;
@@ -38,7 +67,9 @@ function built(bricks: Bricks, afloat: boolean): Shown {
       [from, secs] = [seconds, BUILD];
       bricks.build(BUILD);
     },
-    night: (on) => { bricks.night(Number(on)); },
+    night: (on) => {
+      bricks.night(Number(on));
+    },
     dispose() {
       water?.dispose();
       bricks.dispose();
@@ -48,11 +79,23 @@ function built(bricks: Bricks, afloat: boolean): Shown {
 
 /** Animals before blue water, drawn for the picture of bricks. */
 function water() {
-  const [scene, camera, target] = [new Scene(), new PerspectiveCamera(40, 16 / 9, 1, 200), new WebGLRenderTarget(384, 216)];
+  const [scene, camera, target] = [
+    new Scene(),
+    new PerspectiveCamera(40, 16 / 9, 1, 200),
+    new WebGLRenderTarget(384, 216),
+  ];
   scene.background = new Color("#1d86b4");
   scene.add(new HemisphereLight("#dff6ff", "#2a6a80", 3.4));
   camera.position.z = 42;
-  const all = ([["clownfish", 0.75, 2, 1], ["blue-tang", 0.7, -6, 0.8], ["sea-turtle", 0.8, 7, 0.45], ["great-white", 0.7, 0, 0.5], ["angelfish", 0.7, -8, 0.6]] as const).map(([id, size, y, speed], i) => {
+  const all = (
+    [
+      ["clownfish", 0.75, 2, 1],
+      ["blue-tang", 0.7, -6, 0.8],
+      ["sea-turtle", 0.8, 7, 0.45],
+      ["great-white", 0.7, 0, 0.5],
+      ["angelfish", 0.7, -8, 0.6],
+    ] as const
+  ).map(([id, size, y, speed], i) => {
     const one = animal(id);
     one.root.scale.setScalar(size);
     scene.add(one.root);
@@ -63,7 +106,11 @@ function water() {
     draw(seconds: number, renderer: WebGLRenderer) {
       for (const { one, y, z, speed, start } of all) {
         const span = 76;
-        one.root.position.set(((start + seconds * speed * 7) % span) - span / 2, y + Math.sin(seconds * 0.6 + start) * 1.2, z);
+        one.root.position.set(
+          ((start + seconds * speed * 7) % span) - span / 2,
+          y + Math.sin(seconds * 0.6 + start) * 1.2,
+          z,
+        );
         one.root.rotation.y = 0.15;
         one.update(seconds);
       }
@@ -79,12 +126,18 @@ function water() {
 }
 function picture(own?: Texture): Shown {
   const tank = own ? undefined : water();
-  const wall = brickPicture({ texture: own ?? (tank as { texture: Texture }).texture, across: 96, build: BUILD, linear: own ? undefined : true });
+  const wall = brickPicture({
+    texture: own ?? (tank as { texture: Texture }).texture,
+    across: 96,
+    build: BUILD,
+    linear: own ? undefined : true,
+  });
   let building = false;
   wall.update(0);
   wall.update(BUILD * 2);
   return {
-    root: wall.root, round: false,
+    root: wall.root,
+    round: false,
     update(seconds, renderer) {
       tank?.draw(seconds, renderer);
       if (building) building = wall.update(seconds);
@@ -113,7 +166,8 @@ function clock(): Shown {
     now.set(next);
   };
   return {
-    root: now.root, round: false,
+    root: now.root,
+    round: false,
     update(seconds) {
       if (now.update(seconds)) return true;
       if (text === timeNow()) return false;

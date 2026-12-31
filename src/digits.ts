@@ -1,4 +1,13 @@
-import { Color as Ink, Group, InstancedBufferAttribute, InstancedMesh, MathUtils, Matrix4, Quaternion, Vector3 } from "three";
+import {
+  Group,
+  Color as Ink,
+  InstancedBufferAttribute,
+  InstancedMesh,
+  MathUtils,
+  Matrix4,
+  Quaternion,
+  Vector3,
+} from "three";
 import { hexOf, type Paint } from "./colors.ts";
 import { GLYPH, type Glyph, type GlyphBrick, glyph } from "./glyphs.ts";
 import { type Live, live, setPlastic } from "./plastic.ts";
@@ -14,8 +23,12 @@ export interface Digits {
   /** The digits: the middle at 0, facing +z. One unit is one stud, a digit is 12 studs high. */ root: Group;
   /** studs from side to side for the text on show */ readonly wide: number;
   /** `uSnap` 1 changes digits in small steps, as in a stop-motion film */ shared: Live;
-  /** Shows a text of digits, colons, minus signs and spaces. Every digit keeps a place of the same width, so nothing moves when one changes. */ set(text: string): void;
-  /** Moves the time on. Gives back true while a change is under way, so a page can stop drawing afterwards. */ update(seconds: number): boolean;
+  /** Shows a text of digits, colons, minus signs and spaces. Every digit keeps a place of the same width, so nothing moves when one changes. */ set(
+    text: string,
+  ): void;
+  /** Moves the time on. Gives back true while a change is under way, so a page can stop drawing afterwards. */ update(
+    seconds: number,
+  ): boolean;
   setColor(color: Paint): void;
   setGlow(glow: number): void;
   dispose(): void;
@@ -93,7 +106,11 @@ export function digits(text: string, o: DigitsOptions = {}): Digits {
     const x = left + p.x + (own(id, 1) - 0.5) * 5 * gone;
     const y = p.y - GLYPH.high / 2 - 5 * gone * own(id, 2);
     const z = (p.plate ? -0.12 : 0.21 + deep / 2) + 9 * away;
-    boxes.add(place.compose(at.set(x, y, z), FLAT, size.set(p.w * scale, deep * scale, p.h * scale)), p.plate ? back : ink, p.plate ? 0.02 : glow);
+    boxes.add(
+      place.compose(at.set(x, y, z), FLAT, size.set(p.w * scale, deep * scale, p.h * scale)),
+      p.plate ? back : ink,
+      p.plate ? 0.02 : glow,
+    );
     if (p.plate) return;
     for (let i = 0; i < p.w; i++)
       for (let j = 0; j < p.h; j++) {
@@ -104,7 +121,10 @@ export function digits(text: string, o: DigitsOptions = {}): Digits {
   const sign = (next: Glyph, old: Glyph | null, middle: number, index: number) => {
     const [kept, mine] = [new Set(old?.bricks.map(nameOf)), new Set(next.bricks.map(nameOf))];
     for (const [i, p] of next.bricks.entries()) {
-      const on = !old || kept.has(nameOf(p)) ? 1 : MathUtils.clamp((done - 0.42 - (p.plate ? 0 : 0.12) - own(i, index) * 0.26) / 0.16, 0, 1);
+      const on =
+        !old || kept.has(nameOf(p))
+          ? 1
+          : MathUtils.clamp((done - 0.42 - (p.plate ? 0 : 0.12) - own(i, index) * 0.26) / 0.16, 0, 1);
       if (on > 0) brick(p, middle - next.wide / 2, 1 - on, i + index * 100);
     }
     for (const [i, p] of (old?.bricks ?? []).entries()) {

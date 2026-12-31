@@ -1,6 +1,6 @@
 minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
-  - '@johnmorrisdotca/*'
+  - "@johnmorrisdotca/*"
 strictDepBuilds: true
 onlyBuiltDependencies:
   - esbuild

@@ -3,7 +3,10 @@ import { expect, test } from "vitest";
 import { brickPicture, type Digits, digits } from "../src/three.ts";
 
 const bricks = ({ root }: Digits) => (root.children as InstancedMesh[])[0];
-const places = (d: Digits) => Array.from({ length: bricks(d).count }, (_, i) => [...bricks(d).instanceMatrix.array.slice(i * 16, i * 16 + 16)].map((x) => x.toFixed(3)).join());
+const places = (d: Digits) =>
+  Array.from({ length: bricks(d).count }, (_, i) =>
+    [...bricks(d).instanceMatrix.array.slice(i * 16, i * 16 + 16)].map((x) => x.toFixed(3)).join(),
+  );
 
 test("a digit that does not change does not move", () => {
   const [a, b] = [digits("10:41"), digits("10:42")];
@@ -36,7 +39,11 @@ test("colour, plate and glow can be chosen, and all is given back", () => {
   d.set("8");
   expect(d.update(0)).toBe(false);
   const glow = bricks(d).geometry.getAttribute("aB");
-  expect(Array.from({ length: bricks(d).count }, (_, i) => glow.getY(i).toFixed(2)).sort().at(-1)).toBe("0.90");
+  expect(
+    Array.from({ length: bricks(d).count }, (_, i) => glow.getY(i).toFixed(2))
+      .sort()
+      .at(-1),
+  ).toBe("0.90");
   const place = new Matrix4();
   bricks(d).getMatrixAt(0, place);
   expect(place.determinant()).toBeGreaterThan(0);
@@ -68,5 +75,7 @@ test("a wall of bricks takes any picture, builds itself and rests", () => {
   photo.addEventListener("dispose", () => gone++);
   wall.dispose();
   expect(gone).toBe(0);
-  expect(brickPicture({ texture: photo, across: 40, down: 40, linear: false }).root.material.uniforms.uN.value.toArray()).toEqual([40, 40]);
+  expect(
+    brickPicture({ texture: photo, across: 40, down: 40, linear: false }).root.material.uniforms.uN.value.toArray(),
+  ).toEqual([40, 40]);
 });

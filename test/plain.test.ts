@@ -1,6 +1,19 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { ANIMAL_IDS, ANIMALS, CHARACTERS, COLORS, GLYPH, glyph, hexOf, isAnimalId, isThingId, random, SHADES, THINGS } from "../src/index.ts";
+import {
+  ANIMAL_IDS,
+  ANIMALS,
+  CHARACTERS,
+  COLORS,
+  GLYPH,
+  glyph,
+  hexOf,
+  isAnimalId,
+  isThingId,
+  random,
+  SHADES,
+  THINGS,
+} from "../src/index.ts";
 
 test("everything has one id and a name in English and Japanese", () => {
   const all = [...ANIMALS, ...THINGS];
@@ -40,7 +53,11 @@ test.each([...CHARACTERS])("the bricks of %s lie side by side, on a plate that i
           seen.add(place);
         }
     const edge = plate ? 0.5 : 0;
-    for (const { x, y, w, h } of bricks) if (!plate) expect(x - w / 2 >= -0.5 && x + w / 2 <= wide + 0.5 && y - h / 2 >= -0.5 && y + h / 2 <= GLYPH.high + 0.5).toBe(true);
+    for (const { x, y, w, h } of bricks)
+      if (!plate)
+        expect(x - w / 2 >= -0.5 && x + w / 2 <= wide + 0.5 && y - h / 2 >= -0.5 && y + h / 2 <= GLYPH.high + 0.5).toBe(
+          true,
+        );
     expect(Math.min(...[...seen].map((place) => Number(place.split(",")[0])))).toBeGreaterThanOrEqual(-edge);
     expect(seen.size).toBeGreaterThan(7);
   }
@@ -53,5 +70,6 @@ test("anything else is an empty space", () => {
 });
 
 test("models read no clock and roll no dice of their own", () => {
-  for (const file of readdirSync("src", { recursive: true, encoding: "utf8" }).filter((name) => name.endsWith(".ts"))) expect(readFileSync(`src/${file}`, "utf8"), file).not.toMatch(/Math\.random|Date\.now|new Date|performance\.now/);
+  for (const file of readdirSync("src", { recursive: true, encoding: "utf8" }).filter((name) => name.endsWith(".ts")))
+    expect(readFileSync(`src/${file}`, "utf8"), file).not.toMatch(/Math\.random|Date\.now|new Date|performance\.now/);
 });

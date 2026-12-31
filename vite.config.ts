@@ -8,5 +8,10 @@ export default defineConfig({
   base: "./",
   publicDir: false,
   server: { host: "127.0.0.1", port: Number(process.env.PORT ?? 8575), strictPort: true },
-  build: { outDir: "../site", emptyOutDir: true, chunkSizeWarningLimit: 1500, rollupOptions: { input: { index: page("index"), embed: page("embed") } } },
+  build: {
+    outDir: "../site",
+    emptyOutDir: true,
+    chunkSizeWarningLimit: 1500,
+    rollupOptions: { input: { index: page("index"), embed: page("embed") } },
+  },
 });

@@ -1,4 +1,4 @@
-import { type AnimalKind, ANIMALS, type ThingKind, THINGS } from "../src/index.ts";
+import { ANIMALS, type AnimalKind, THINGS, type ThingKind } from "../src/index.ts";
 import type { Show } from "./choice.ts";
 
 export type Language = "en" | "ja";
@@ -32,16 +32,40 @@ export const KINDS: Record<Kind, Pair> = {
   clock: ["Clock", "時計"],
 };
 const ABOUT: Record<Kind, Pair> = {
-  sea: ["Stiff bricks on hinges: the fish bends only where a real toy could.", "硬いブロックを関節でつないであるので、本物のおもちゃと同じ場所だけが曲がります。"],
-  shark: ["Stiff bricks on hinges: the shark bends only where a real toy could.", "硬いブロックを関節でつないであるので、本物のおもちゃと同じ場所だけが曲がります。"],
-  river: ["Stiff bricks on hinges: the fish bends only where a real toy could.", "硬いブロックを関節でつないであるので、本物のおもちゃと同じ場所だけが曲がります。"],
+  sea: [
+    "Stiff bricks on hinges: the fish bends only where a real toy could.",
+    "硬いブロックを関節でつないであるので、本物のおもちゃと同じ場所だけが曲がります。",
+  ],
+  shark: [
+    "Stiff bricks on hinges: the shark bends only where a real toy could.",
+    "硬いブロックを関節でつないであるので、本物のおもちゃと同じ場所だけが曲がります。",
+  ],
+  river: [
+    "Stiff bricks on hinges: the fish bends only where a real toy could.",
+    "硬いブロックを関節でつないであるので、本物のおもちゃと同じ場所だけが曲がります。",
+  ],
   other: ["Legs, wings, arms and tails turn on hinges.", "足、ひれ、腕、しっぽが関節で動きます。"],
-  house: ["Walls in bond, brick by brick, with windows that are lit at night.", "ブロックを互い違いに積んだ壁。夜は窓に明かりがつきます。"],
-  tree: ["Crowns and trunks of single bricks. Another seed gives another tree.", "幹も葉も一つひとつがブロックです。シードを変えると別の木になります。"],
-  boat: ["The hull is built in layers, and the sea is made of clear plates.", "船体は一段ずつ積み、海は透明な板でできています。"],
+  house: [
+    "Walls in bond, brick by brick, with windows that are lit at night.",
+    "ブロックを互い違いに積んだ壁。夜は窓に明かりがつきます。",
+  ],
+  tree: [
+    "Crowns and trunks of single bricks. Another seed gives another tree.",
+    "幹も葉も一つひとつがブロックです。シードを変えると別の木になります。",
+  ],
+  boat: [
+    "The hull is built in layers, and the sea is made of clear plates.",
+    "船体は一段ずつ積み、海は透明な板でできています。",
+  ],
   reef: ["Corals, rocks and plants that sway with the water.", "水にゆれるサンゴ、岩、海藻です。"],
-  picture: ["Any image, video or scene as a wall of bricks, live. Each brick takes the nearest colour there is in plastic.", "画像、動画、3Dシーンをそのままブロックの壁で見せます。一つひとつが、いちばん近いプラスチックの色になります。"],
-  clock: ["Digits of bricks. In a change, only the bricks that differ are taken off and pressed on.", "ブロックの数字です。変わるときは、違う部分のブロックだけを付け替えます。"],
+  picture: [
+    "Any image, video or scene as a wall of bricks, live. Each brick takes the nearest colour there is in plastic.",
+    "画像、動画、3Dシーンをそのままブロックの壁で見せます。一つひとつが、いちばん近いプラスチックの色になります。",
+  ],
+  clock: [
+    "Digits of bricks. In a change, only the bricks that differ are taken off and pressed on.",
+    "ブロックの数字です。変わるときは、違う部分のブロックだけを付け替えます。",
+  ],
 };
 
 const pick = (language: Language, pair: Pair): string => pair[language === "ja" ? 1 : 0];
@@ -49,7 +73,8 @@ export const say = (language: Language, word: Word): string => pick(language, WO
 export const both = pick;
 const ALL = [...ANIMALS, ...THINGS];
 export const kindOf = (show: Show): Kind => ALL.find(({ id }) => id === show)?.kind ?? (show as "picture" | "clock");
-export const showsOf = (kind: Kind): Show[] => (kind === "picture" || kind === "clock" ? [kind] : ALL.filter((one) => one.kind === kind).map(({ id }) => id));
+export const showsOf = (kind: Kind): Show[] =>
+  kind === "picture" || kind === "clock" ? [kind] : ALL.filter((one) => one.kind === kind).map(({ id }) => id);
 export function nameOf(language: Language, show: Show): string {
   const one = ALL.find(({ id }) => id === show);
   return one ? (language === "ja" ? one.nameJa : one.name) : pick(language, KINDS[kindOf(show)]);

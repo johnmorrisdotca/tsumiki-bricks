@@ -1,7 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
-const shows = (page: Page, address: string) => expect(page.locator("#stage")).toHaveAttribute("data-shows", address, { timeout: 60_000 });
+const shows = (page: Page, address: string) =>
+  expect(page.locator("#stage")).toHaveAttribute("data-shows", address, { timeout: 60_000 });
 let wrong: string[] = [];
 test.beforeEach(({ page }) => {
   wrong = [];
@@ -20,7 +21,14 @@ test.afterEach(() => {
 test("shows a model of every kind and keeps the choice in the address", async ({ page }) => {
   await page.goto("/");
   await shows(page, "show=clownfish&move=0");
-  for (const [kind, first] of [["shark", "leopard-shark"], ["house", "town-house"], ["boat", "sailboat"], ["reef", "reef"], ["clock", "clock"], ["picture", "picture"]]) {
+  for (const [kind, first] of [
+    ["shark", "leopard-shark"],
+    ["house", "town-house"],
+    ["boat", "sailboat"],
+    ["reef", "reef"],
+    ["clock", "clock"],
+    ["picture", "picture"],
+  ]) {
     await page.locator(`#kinds [data-name="${kind}"]`).click();
     await shows(page, `show=${first}&move=0`);
     expect(page.url()).toContain(`show=${first}`);
@@ -59,7 +67,9 @@ test("a picture of one's own becomes a wall of bricks", async ({ page }) => {
     }
     return canvas.toDataURL("image/png").split(",")[1];
   });
-  await page.locator("#file").setInputFiles({ name: "red.png", mimeType: "image/png", buffer: Buffer.from(red, "base64") });
+  await page
+    .locator("#file")
+    .setInputFiles({ name: "red.png", mimeType: "image/png", buffer: Buffer.from(red, "base64") });
   await page.waitForTimeout(1200);
   expect((await page.locator("#stage canvas").screenshot()).equals(before)).toBe(false);
 });
@@ -77,7 +87,9 @@ for (const theme of ["light", "dark"]) {
     await page.goto(`/?theme=${theme}&show=picture`);
     await shows(page, "show=picture&move=0");
     const found = await new AxeBuilder({ page }).analyze();
-    expect(found.violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target).join(" | ")}`)).toEqual([]);
+    expect(found.violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ target }) => target).join(" | ")}`)).toEqual(
+      [],
+    );
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 }

@@ -1,5 +1,33 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
   "extends": ["@johnmorrisdotca/kazoku-ui/biome.json"],
-  "files": { "includes": ["**", "!**/*.data.ts", "!data/*.json"] }
+  "files": {
+    "includes": [
+      "**",
+      "!**/*.data.ts",
+      "!**/*.md",
+      "!scripts/check-standard.mjs",
+      "!scripts/family-thumbnail.mjs",
+      "!scripts/readme-lint.mjs",
+      "!scripts/readme-pictures-lib.mjs"
+    ]
+  },
+  "formatter": { "enabled": true, "lineWidth": 120 },
+  "html": { "formatter": { "enabled": false } },
+  "linter": {
+    "rules": {
+      "correctness": { "noUnusedImports": "error" },
+      "style": {
+        "noNonNullAssertion": "off",
+        "noParameterAssign": "error",
+        "noUselessElse": "error",
+        "useConst": "error",
+        "useExportType": "error",
+        "useImportType": "error",
+        "useNodejsImportProtocol": "error",
+        "useSingleVarDeclarator": "error",
+        "useTemplate": "error"
+      }
+    }
+  }
 }

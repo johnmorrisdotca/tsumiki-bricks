@@ -1,5 +1,18 @@
 // The window that shows a model. It draws only when something has changed and it can be seen, so at rest it asks nothing of the machine.
-import { ACESFilmicToneMapping, Box3, Color, DirectionalLight, HemisphereLight, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Scene, type Texture, Vector3, WebGLRenderer } from "three";
+import {
+  ACESFilmicToneMapping,
+  Box3,
+  Color,
+  DirectionalLight,
+  HemisphereLight,
+  PCFShadowMap,
+  PerspectiveCamera,
+  PMREMGenerator,
+  Scene,
+  type Texture,
+  Vector3,
+  WebGLRenderer,
+} from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import type { Choice, Show } from "./choice.ts";
@@ -53,7 +66,9 @@ export class Stage {
   private fit() {
     const [wide, high] = [this.box.clientWidth, this.box.clientHeight];
     if (!wide || !high) return;
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(6e6 / (wide * high)), 4096 / Math.max(wide, high)));
+    this.renderer.setPixelRatio(
+      Math.min(devicePixelRatio, 2, Math.sqrt(6e6 / (wide * high)), 4096 / Math.max(wide, high)),
+    );
     this.renderer.setSize(wide, high);
     this.camera.aspect = wide / high;
     this.place();
@@ -89,7 +104,10 @@ export class Stage {
     // the whole model fits, however narrow the window
     const wide = shown.round ? Math.hypot(size.x, size.z) * 0.92 : size.x;
     const half = Math.tan((camera.fov * Math.PI) / 360);
-    const away = Math.max((size.y * 0.55 + (shown.round ? wide * 0.12 : 0)) / half, (wide * (shown.round ? 0.54 : 0.58)) / (half * camera.aspect));
+    const away = Math.max(
+      (size.y * 0.55 + (shown.round ? wide * 0.12 : 0)) / half,
+      (wide * (shown.round ? 0.54 : 0.58)) / (half * camera.aspect),
+    );
     const from = shown.round ? new Vector3(0.52, 0.36, 0.86) : new Vector3(0.12, 0.05, 1);
     camera.position.copy(from.normalize().multiplyScalar(away + size.z / 2)).add(middle);
     camera.far = away * 6;
@@ -98,8 +116,19 @@ export class Stage {
     turn.update();
     const long = Math.max(size.x, size.y, size.z);
     sun.target.position.copy(middle);
-    sun.position.set(0.45, 0.9, 0.65).normalize().multiplyScalar(long * 1.5).add(middle);
-    Object.assign(sun.shadow.camera, { left: -long * 0.8, right: long * 0.8, top: long * 0.8, bottom: -long * 0.8, near: long * 0.1, far: long * 3 });
+    sun.position
+      .set(0.45, 0.9, 0.65)
+      .normalize()
+      .multiplyScalar(long * 1.5)
+      .add(middle);
+    Object.assign(sun.shadow.camera, {
+      left: -long * 0.8,
+      right: long * 0.8,
+      top: long * 0.8,
+      bottom: -long * 0.8,
+      near: long * 0.1,
+      far: long * 3,
+    });
     sun.shadow.camera.updateProjectionMatrix();
     sun.shadow.normalBias = long * 0.0012;
     sun.shadow.bias = -0.0004;

@@ -44,14 +44,27 @@ const isLinear = (texture: Texture) => texture.colorSpace === SRGBColorSpace && 
  * Any picture as a wall of bricks, live: each brick takes the colour behind it, or rather the nearest one there is in plastic, and two neighbours of the same colour are one longer brick.
  * The graphics card does the work, so a video or another scene costs no more than a photograph.
  */
-export function brickPicture({ texture, across = 96, down = Math.round((across * 9) / 16), build = 0, linear }: PictureOptions): BrickPicture {
+export function brickPicture({
+  texture,
+  across = 96,
+  down = Math.round((across * 9) / 16),
+  build = 0,
+  linear,
+}: PictureOptions): BrickPicture {
   const uniforms = {
     uPicture: { value: texture },
     uN: { value: new Vector2(across, down) },
     uGone: { value: 0 },
     uSecs: { value: build },
     uLinear: { value: Number(linear ?? isLinear(texture)) },
-    uShade: { value: SHADES.map((hex) => new Vector3(...([1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number]))) },
+    uShade: {
+      value: SHADES.map(
+        (hex) =>
+          new Vector3(
+            ...([1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number]),
+          ),
+      ),
+    },
   };
   const material = new ShaderMaterial({ uniforms, vertexShader: VERTEX, fragmentShader: FRAGMENT, toneMapped: false });
   const root = new Mesh(new PlaneGeometry(across, down), material);

@@ -13,6 +13,6 @@ export {
   type ThingId,
   type ThingKind,
 } from "./catalog.ts";
-export { type Color, COLORS, hexOf, type Paint, SHADES } from "./colors.ts";
+export { COLORS, type Color, hexOf, type Paint, SHADES } from "./colors.ts";
 export { CHARACTERS, GLYPH, type Glyph, type GlyphBrick, glyph } from "./glyphs.ts";
 export { random } from "./random.ts";

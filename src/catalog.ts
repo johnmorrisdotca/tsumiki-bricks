@@ -75,6 +75,11 @@ const THINGS_LIST = [
   ["kelp", "Kelp", "ケルプの森", "reef"],
 ] as const;
 export type ThingId = (typeof THINGS_LIST)[number][0];
-export const THINGS: readonly ThingFacts[] = THINGS_LIST.map(([id, name, nameJa, kind]) => ({ id, name, nameJa, kind }));
+export const THINGS: readonly ThingFacts[] = THINGS_LIST.map(([id, name, nameJa, kind]) => ({
+  id,
+  name,
+  nameJa,
+  kind,
+}));
 export const THING_IDS: readonly ThingId[] = THINGS_LIST.map(([id]) => id);
 export const isThingId = (id: string): id is ThingId => (THING_IDS as readonly string[]).includes(id);

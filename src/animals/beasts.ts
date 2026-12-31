@@ -3,17 +3,18 @@ import { Beast, type Shape } from "../animal.ts";
 
 /** Long, low and scaly. The legs hang down and paddle a little. */
 function gator(): Shape {
-  const b = new Beast(),
-    J = [13, 9, 5];
+  const b = new Beast();
+  const J = [13, 9, 5];
   b.body(
     34,
     [-6, 8],
     (x, r) => {
       const y = r / 3;
       if (x < 14) {
-        const t = x / 14,
-          h = 0.4 + t * 1.5;
-        if (r >= -h * 2 && r < h * 2) return [r < -h ? "lime" : (x + r) % 4 === 0 ? "green" : "forest", Math.max(1, Math.round(t * 4))];
+        const t = x / 14;
+        const h = 0.4 + t * 1.5;
+        if (r >= -h * 2 && r < h * 2)
+          return [r < -h ? "lime" : (x + r) % 4 === 0 ? "green" : "forest", Math.max(1, Math.round(t * 4))];
         if (r >= h * 2 && r < h * 2 + 2 && x % 2 === 0) return ["green", 0.5];
         return null;
       }
@@ -23,7 +24,9 @@ function gator(): Shape {
         return [r < -3 ? "bone" : (x * 3 + r * 5) % 7 < 2 ? "green" : "forest", e];
       }
       if (x < 27) return r >= -3 && r <= 4 ? [r < -1 ? "bone" : "forest", r > 2 ? 3 : 4] : null;
-      return r >= -3 && r <= (x > 31 ? 1 : 0) ? [r === -1 ? (x % 2 ? "white" : "forest") : r < -1 ? "bone" : "forest", r === -1 ? 3 : 3] : null;
+      return r >= -3 && r <= (x > 31 ? 1 : 0)
+        ? [r === -1 ? (x % 2 ? "white" : "forest") : r < -1 ? "bone" : "forest", r === -1 ? 3 : 3]
+        : null;
     },
     (x) => J.filter((j) => x < j).length,
     9,
@@ -39,8 +42,8 @@ function gator(): Shape {
 }
 /** Round and slow, with one broad paddle at the back. */
 function manatee(): Shape {
-  const b = new Beast(),
-    J = [10, 6];
+  const b = new Beast();
+  const J = [10, 6];
   b.body(
     26,
     [-9, 10],
@@ -50,11 +53,14 @@ function manatee(): Shape {
         const t = 1 - x / 6;
         return Math.abs(r) < 1 + (t < 0.7 ? 1 : 0) ? ["grey", Math.round(2 + Math.sin(t * 2.6) * 5)] : null;
       }
-      const u = (x - 6) / 20,
-        h = 2.75 * Math.sin(Math.min(1, u * 1.02 + 0.12) * Math.PI * 0.94) ** 0.7;
+      const u = (x - 6) / 20;
+      const h = 2.75 * Math.sin(Math.min(1, u * 1.02 + 0.12) * Math.PI * 0.94) ** 0.7;
       if (Math.abs(y) > h) return null;
       const e = Math.sqrt(1 - (y / (h + 0.1)) ** 2);
-      return [(x * 5 + r * 3) % 11 === 0 ? "metal" : u > 0.9 && y < 0 ? "bone" : "grey", Math.max(1, Math.round((6 * e * h) / 2.75))];
+      return [
+        (x * 5 + r * 3) % 11 === 0 ? "metal" : u > 0.9 && y < 0 ? "bone" : "grey",
+        Math.max(1, Math.round((6 * e * h) / 2.75)),
+      ];
     },
     (x) => J.filter((j) => x < j).length,
     9,
@@ -67,21 +73,29 @@ function manatee(): Shape {
 }
 /** Big and square at the head, small at the tail. */
 function whale(): Shape {
-  const b = new Beast(),
-    J = [13, 9, 5];
+  const b = new Beast();
+  const J = [13, 9, 5];
   b.body(
     40,
     [-14, 14],
     (x, r) => {
       const y = (r + 0.5) / 3;
       if (x < 5) return Math.abs(r) < 1 ? ["blue", Math.round(12 - x * 1.7)] : null;
-      const u = (x - 5) / 35,
-        h = Math.min(4.3, 0.7 + 4.4 * (u * 1.25) ** 0.85) * (u > 0.93 ? 0.86 : 1),
-        Y = y - (u - 0.5) * 0.6;
+      const u = (x - 5) / 35;
+      const h = Math.min(4.3, 0.7 + 4.4 * (u * 1.25) ** 0.85) * (u > 0.93 ? 0.86 : 1);
+      const Y = y - (u - 0.5) * 0.6;
       if (Math.abs(Y) > h) return null;
       const e = Math.sqrt(1 - (Y / (h + 0.3)) ** 2);
       return [
-        Y < -h * 0.35 ? (r % 2 ? "white" : "metal") : u > 0.55 && Math.abs(Y + h * 0.35) < 0.4 ? "white" : (x * 7 + r * 5) % 17 === 0 ? "sky" : "blue",
+        Y < -h * 0.35
+          ? r % 2
+            ? "white"
+            : "metal"
+          : u > 0.55 && Math.abs(Y + h * 0.35) < 0.4
+            ? "white"
+            : (x * 7 + r * 5) % 17 === 0
+              ? "sky"
+              : "blue",
         Math.max(1, Math.round((8 * e * h) / 4.3)),
       ];
     },
@@ -108,8 +122,12 @@ function dragonHead(): Shape {
     [1, 2.4],
     [2, 3],
   ] as const)
-    b.both(-1 - i * 0.8, 1 + h * 0.5, 1.2 + i * 0.2, 0.7, h * 0.7, 0.6, "gold", { glow: 0.5, q: new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), 0.7) });
-  for (let i = 0; i < 6; i++) b.both(4.6 - i * 0.7, 0.2 + Math.sin(i) * 0.3, 1.9 + i * 0.35, 0.85, 0.26, 0.26, "gold", { glow: 0.5 });
+    b.both(-1 - i * 0.8, 1 + h * 0.5, 1.2 + i * 0.2, 0.7, h * 0.7, 0.6, "gold", {
+      glow: 0.5,
+      q: new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), 0.7),
+    });
+  for (let i = 0; i < 6; i++)
+    b.both(4.6 - i * 0.7, 0.2 + Math.sin(i) * 0.3, 1.9 + i * 0.35, 0.85, 0.26, 0.26, "gold", { glow: 0.5 });
   for (let i = -2; i < 3; i++) b.add(-2.4, i * 0.5, i * 0.8, 1.6, 0.5, 0.7, i % 2 ? "orange" : "gold");
   b.add(3.4, -0.9, 0, 3, 0.3, 1, "coral");
   return b.model(9, [0, 0], { at: [], amp: 0 });

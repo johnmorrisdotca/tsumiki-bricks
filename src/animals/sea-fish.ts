@@ -1,4 +1,3 @@
-
 import type { FishPlan } from "../fish.ts";
 
 const near = (a: number, b: number, w: number) => Math.abs(a - b) < w;
@@ -10,7 +9,12 @@ export const SEA_FISH = {
     nose: 0.75,
     hump: 0.55,
     stalk: 0.34,
-    paint: (u) => (near(u, 0.73, 0.05) || near(u, 0.42, 0.05) || near(u, 0.1, 0.04) ? "white" : near(u, 0.73, 0.1) || near(u, 0.42, 0.1) ? "black" : "orange"),
+    paint: (u) =>
+      near(u, 0.73, 0.05) || near(u, 0.42, 0.05) || near(u, 0.1, 0.04)
+        ? "white"
+        : near(u, 0.73, 0.1) || near(u, 0.42, 0.1)
+          ? "black"
+          : "orange",
     tail: { kind: "fan", long: 3, high: 4.6, color: (u) => (u < -0.8 ? "black" : "orange") },
     fins: [
       { at: [0.2, 0.75], high: 1.4, lean: 0.1, color: (_u, _v, _x, y) => (y > 11 ? "black" : "orange") },
@@ -26,7 +30,12 @@ export const SEA_FISH = {
     nose: 0.62,
     hump: 0.5,
     stalk: 0.2,
-    paint: (u, v) => (v > 0.2 && u > 0.12 && u < 0.8 && !(near(u, 0.42, 0.14) && near(v, 0.4, 0.2)) ? "navy" : u < 0.1 ? "yellow" : "blue"),
+    paint: (u, v) =>
+      v > 0.2 && u > 0.12 && u < 0.8 && !(near(u, 0.42, 0.14) && near(v, 0.4, 0.2))
+        ? "navy"
+        : u < 0.1
+          ? "yellow"
+          : "blue",
     tail: { kind: "fork", long: 4, high: 7, color: (_u, v) => (Math.abs(v) > 0.72 ? "navy" : "yellow") },
     fins: [
       { at: [0.12, 0.78], high: 1.4, lean: 0.06, color: "navy" },
@@ -98,7 +107,8 @@ export const SEA_FISH = {
     nose: 0.9,
     hump: 0.66,
     stalk: 0.2,
-    paint: (u, v, x) => (v < -0.35 ? "bone" : v > 0.1 && (x + (v > 0.6 ? 0 : 1)) % 5 < 2 && u < 0.95 ? "slate" : "grey"),
+    paint: (u, v, x) =>
+      v < -0.35 ? "bone" : v > 0.1 && (x + (v > 0.6 ? 0 : 1)) % 5 < 2 && u < 0.95 ? "slate" : "grey",
     tail: { kind: "shark", long: 7, high: 9, color: (u, _v, x) => (x % 4 === 1 && u < -0.2 ? "slate" : "grey") },
     fins: [
       { at: [0.5, 0.66], high: 2.8, lean: 0.1, color: "grey" },
@@ -150,7 +160,15 @@ export const SEA_FISH = {
     hump: 0.64,
     stalk: 0.16,
     paint: (u, v, x) =>
-      u > 0.78 && u < 0.93 && near(v, -0.32, 0.1) ? (x % 2 ? "white" : "dark") : u > 0.6 && u < 0.7 && x % 2 === 0 && near(v, 0.05, 0.35) ? "slate" : v < -0.12 ? "white" : "stone",
+      u > 0.78 && u < 0.93 && near(v, -0.32, 0.1)
+        ? x % 2
+          ? "white"
+          : "dark"
+        : u > 0.6 && u < 0.7 && x % 2 === 0 && near(v, 0.05, 0.35)
+          ? "slate"
+          : v < -0.12
+            ? "white"
+            : "stone",
     tail: { kind: "shark", long: 7, high: 13, color: "stone" },
     fins: [
       { at: [0.46, 0.64], high: 4.8, lean: 0.13, color: "stone" },
@@ -220,8 +238,8 @@ export const SEA_FISH = {
     pec: { at: 0.5, long: 2, wide: 2.2, color: "violet" },
     eye: { at: [0.8, 0.42], r: 0.5, iris: "aqua" },
     more: (b, p) => {
-      const x = p.x(0.72),
-        y = p.half(0.72);
+      const x = p.x(0.72);
+      const y = p.half(0.72);
       for (let i = 0; i < 6; i++) b.add(x + i * 0.75, y + 0.6 + Math.sin(i * 0.55) * 1.7, 0, 0.85, 0.32, 0.32, "navy");
       b.add(x + 4.7, y + 0.75, 0, 1.3, 1.3, 1.3, "lemon", { form: "ball", glow: 3 });
       b.both(p.x(0.4), 0.2, 3.02, 0.5, 0.5, 0.1, "aqua", { glow: 1.6 });
@@ -261,7 +279,16 @@ export const SEA_FISH = {
     nose: 0.8,
     hump: 0.66,
     stalk: 0.18,
-    paint: (u, v, x) => (u > 0.74 && near(v, -0.3, 0.2) ? (x % 2 ? "white" : "dark") : v < -0.3 ? "white" : u > 0.58 && u < 0.68 && x % 2 === 0 ? "slate" : "blue"),
+    paint: (u, v, x) =>
+      u > 0.74 && near(v, -0.3, 0.2)
+        ? x % 2
+          ? "white"
+          : "dark"
+        : v < -0.3
+          ? "white"
+          : u > 0.58 && u < 0.68 && x % 2 === 0
+            ? "slate"
+            : "blue",
     tail: { kind: "shark", long: 6, high: 10, color: "blue" },
     fins: [
       { at: [0.42, 0.62], high: 4, lean: 0.13, color: "blue" },

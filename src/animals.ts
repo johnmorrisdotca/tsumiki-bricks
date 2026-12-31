@@ -13,7 +13,8 @@ const PLANS = { ...SEA_FISH, ...RIVER_FISH };
 const SHAPES: Record<Exclude<Whole, keyof typeof PLANS>, () => Shape> = { ...CREATURES, ...BEASTS };
 
 /** The bricks of an animal as one shape with joints, for an engine that draws and moves them its own way. A dragon has none: it is made of many. */
-export const animalShape = (id: Whole): Shape => (id in PLANS ? fishShape(PLANS[id as keyof typeof PLANS]) : SHAPES[id as keyof typeof SHAPES]());
+export const animalShape = (id: Whole): Shape =>
+  id in PLANS ? fishShape(PLANS[id as keyof typeof PLANS]) : SHAPES[id as keyof typeof SHAPES]();
 
 export interface Swim {
   /** beats in a second */ beat?: number;
@@ -58,7 +59,9 @@ function dragon(shared: Live): AnimalModel {
   const root = new Holder();
   const head = piece(DRAGON.head(), shared);
   const first = piece(DRAGON.piece(), shared);
-  const body = Array.from({ length: 24 }, (_, i) => (i ? new Mesh(first.mesh.geometry, first.mesh.material) : first.mesh));
+  const body = Array.from({ length: 24 }, (_, i) =>
+    i ? new Mesh(first.mesh.geometry, first.mesh.material) : first.mesh,
+  );
   const all = [head.mesh, ...body];
   const [gap, long] = [1.75, 48];
   for (const [i, mesh] of all.entries()) {
@@ -72,7 +75,11 @@ function dragon(shared: Live): AnimalModel {
     const high = 2.4 + effort * 2;
     const at = (i: number) => {
       const phase = step * beat * TURN - i * 0.42;
-      return [long / 2 - 5 - (i ? i * gap + 2.4 : 0), Math.sin(phase) * high, Math.cos(phase * 0.7) * high * 0.8] as const;
+      return [
+        long / 2 - 5 - (i ? i * gap + 2.4 : 0),
+        Math.sin(phase) * high,
+        Math.cos(phase * 0.7) * high * 0.8,
+      ] as const;
     };
     for (const [i, mesh] of all.entries()) {
       const [here, before] = [at(i), at(i - 0.5)];

@@ -12,7 +12,8 @@ const koi = (base: Color, spot: Color, third: Color, seed: number): FishPlan => 
   nose: 0.8,
   hump: 0.6,
   stalk: 0.26,
-  paint: (u, v) => (v > -0.25 && patch(u, v, seed) ? spot : v > 0.3 && patch(u + 0.3, v, 7) && patch(u, v, 4) ? third : base),
+  paint: (u, v) =>
+    v > -0.25 && patch(u, v, seed) ? spot : v > 0.3 && patch(u + 0.3, v, 7) && patch(u, v, 4) ? third : base,
   tail: { kind: "long", long: 4, high: 5.6, color: base },
   fins: [
     { at: [0.28, 0.66], high: 1.8, lean: 0.1, color: base },
@@ -47,7 +48,8 @@ export const RIVER_FISH = {
     nose: 0.85,
     hump: 0.6,
     stalk: 0.26,
-    paint: (u, v, x, y) => (near(v, 0.05, 0.2) && u < 0.82 ? "pink" : v < -0.3 ? "white" : (x * 5 + y * 7) % 9 === 0 ? "black" : "teal"),
+    paint: (u, v, x, y) =>
+      near(v, 0.05, 0.2) && u < 0.82 ? "pink" : v < -0.3 ? "white" : (x * 5 + y * 7) % 9 === 0 ? "black" : "teal",
     tail: { kind: "fork", long: 3, high: 4.4, color: "teal" },
     fins: [
       { at: [0.42, 0.6], high: 1.6, lean: 0.06, color: "teal" },
@@ -75,7 +77,8 @@ export const RIVER_FISH = {
     joints: [0.56, 0.34, 0.12],
     amp: 0.26,
     more: (b, p) => {
-      for (let i = 0; i < 5; i++) b.both(p.x(0.98) + i * 0.75, 0.2 + Math.sin(i * 0.8) * 0.35, 1.9 + i * 0.5, 0.95, 0.24, 0.24, "stone");
+      for (let i = 0; i < 5; i++)
+        b.both(p.x(0.98) + i * 0.75, 0.2 + Math.sin(i * 0.8) * 0.35, 1.9 + i * 0.5, 0.95, 0.24, 0.24, "stone");
     },
   },
   "castle-fish": {
@@ -107,7 +110,12 @@ export const RIVER_FISH = {
     nose: 0.95,
     hump: 0.46,
     stalk: 0.26,
-    paint: (u, v) => (v > -0.1 && (near(u, 0.82, 0.05) || near(u, 0.58, 0.06) || near(u, 0.32, 0.06)) ? "black" : v > 0.4 ? "lemon" : "white"),
+    paint: (u, v) =>
+      v > -0.1 && (near(u, 0.82, 0.05) || near(u, 0.58, 0.06) || near(u, 0.32, 0.06))
+        ? "black"
+        : v > 0.4
+          ? "lemon"
+          : "white",
     tail: { kind: "fan", long: 2, high: 3, color: "lemon" },
     fins: [
       { at: [0.14, 0.42], high: 1.6, lean: 0.08, color: "black" },

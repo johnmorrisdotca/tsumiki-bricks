@@ -19,7 +19,13 @@ const panel = find<EmbedPanelElement>("use");
 const choice = choiceFrom(location.search, matchMedia("(prefers-reduced-motion: reduce)").matches);
 
 /** A row of buttons of which one is pressed. */
-function row<Name extends string>(id: string, names: readonly Name[], now: Name, label: (name: Name) => string, choose: (name: Name) => void) {
+function row<Name extends string>(
+  id: string,
+  names: readonly Name[],
+  now: Name,
+  label: (name: Name) => string,
+  choose: (name: Name) => void,
+) {
   const held = find(id).querySelector(":focus") !== null;
   find(id).replaceChildren(
     ...names.map((name) => {
@@ -42,12 +48,24 @@ function row<Name extends string>(id: string, names: readonly Name[], now: Name,
 function write() {
   const now = language();
   const kind = kindOf(choice.show);
-  row("kinds", Object.keys(KINDS) as Kind[], kind, (name) => both(now, KINDS[name]), (name) => {
-    if (name !== kind) choice.show = showsOf(name)[0];
-  });
-  row("models", showsOf(kind), choice.show, (name) => nameOf(now, name), (name) => {
-    choice.show = name;
-  });
+  row(
+    "kinds",
+    Object.keys(KINDS) as Kind[],
+    kind,
+    (name) => both(now, KINDS[name]),
+    (name) => {
+      if (name !== kind) choice.show = showsOf(name)[0];
+    },
+  );
+  row(
+    "models",
+    showsOf(kind),
+    choice.show,
+    (name) => nameOf(now, name),
+    (name) => {
+      choice.show = name;
+    },
+  );
   find("models").hidden = showsOf(kind).length < 2;
   for (const word of ["title", "use", "own"] as const) find(`${word}-word`).textContent = say(now, word);
   find("kinds").setAttribute("aria-label", say(now, "title"));

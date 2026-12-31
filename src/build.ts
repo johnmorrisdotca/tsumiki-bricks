@@ -1,4 +1,13 @@
-import { Color as Ink, Group, InstancedBufferAttribute, InstancedMesh, type Material, Matrix4, Quaternion, Vector3 } from "three";
+import {
+  Group,
+  Color as Ink,
+  InstancedBufferAttribute,
+  InstancedMesh,
+  type Material,
+  Matrix4,
+  Quaternion,
+  Vector3,
+} from "three";
 import { hexOf, type Paint } from "./colors.ts";
 import { type Live, live, setPlastic } from "./plastic.ts";
 import { random } from "./random.ts";
@@ -57,7 +66,9 @@ export class Bricks {
   private readonly full = new Set<number>();
   private readonly parts: Bricks[] = [];
   private knobs = true;
-  constructor(o: { /** the same seed gives the same bricks */ seed?: number; shared?: Live; random?: () => number } = {}) {
+  constructor(
+    o: { /** the same seed gives the same bricks */ seed?: number; shared?: Live; random?: () => number } = {},
+  ) {
     this.shared = o.shared ?? live();
     this.random = o.random ?? random(o.seed);
   }
@@ -93,7 +104,8 @@ export class Bricks {
   }
   /** A brick on the grid: the corner nearest to the origin, then its size. Its place counts as taken, so knobs under another brick are left out. */
   put(x: number, y: number, z: number, w: number, h: number, d: number, c: Paint, o: Part = {}) {
-    for (let i = 0; i < w; i++) for (let k = 0; k < d; k++) for (const j of h > 1 ? [y, y + h - 1] : [y]) this.full.add(key(x + i, j, z + k));
+    for (let i = 0; i < w; i++)
+      for (let k = 0; k < d; k++) for (const j of h > 1 ? [y, y + h - 1] : [y]) this.full.add(key(x + i, j, z + k));
     this.recs.push({ x: x + w / 2, y: (y + h / 2) * PLATE, z: z + d / 2, w, h: h * PLATE, d, c: hexOf(c), ...o });
     return this;
   }
@@ -141,13 +153,21 @@ export class Bricks {
     return this;
   }
   /** Ground in steps of one plate: flat stretches become larger plates. */
-  ground(x0: number, x1: number, z0: number, z1: number, height: (x: number, z: number) => number, color: (x: number, z: number, y: number) => Paint | null, o: Part = {}) {
-    const W = x1 - x0,
-      D = z1 - z0,
-      H = new Int16Array(W * D),
-      K: (Paint | null)[] = [],
-      used = new Uint8Array(W * D),
-      at = (i: number, k: number) => i + W * k;
+  ground(
+    x0: number,
+    x1: number,
+    z0: number,
+    z1: number,
+    height: (x: number, z: number) => number,
+    color: (x: number, z: number, y: number) => Paint | null,
+    o: Part = {},
+  ) {
+    const W = x1 - x0;
+    const D = z1 - z0;
+    const H = new Int16Array(W * D);
+    const K: (Paint | null)[] = [];
+    const used = new Uint8Array(W * D);
+    const at = (i: number, k: number) => i + W * k;
     for (let k = 0; k < D; k++)
       for (let i = 0; i < W; i++) {
         H[at(i, k)] = Math.round(height(x0 + i, z0 + k));
@@ -181,8 +201,8 @@ export class Bricks {
           let low = H[a];
           for (let q = -1; q <= d; q++)
             for (let p = -1; p <= w; p++) {
-              const I = i + p,
-                Q = k + q;
+              const I = i + p;
+              const Q = k + q;
               if (I >= 0 && Q >= 0 && I < W && Q < D) {
                 used[at(I, Q)] ||= Number(p >= 0 && q >= 0 && p < w && q < d);
                 low = Math.min(low, H[at(I, Q)]);
@@ -206,20 +226,31 @@ export class Bricks {
     inside: (x: number, y: number, z: number) => Paint | null | false,
     o: Part & { high?: number; most?: number } = {},
   ) {
-    const { high = 3, most = 4, ...p } = o,
-      [x0, x1] = b.x,
-      [z0, z1] = b.z,
-      n = Math.ceil((b.y[1] - b.y[0]) / high),
-      W = x1 - x0,
-      D = z1 - z0,
-      g: (Paint | null)[] = new Array(W * D * n).fill(null),
-      at = (i: number, j: number, k: number) => i + W * (k + D * j),
-      get = (i: number, j: number, k: number) => (i < 0 || k < 0 || i >= W || k >= D || j >= n ? null : j < 0 ? "#x" : g[at(i, j, k)]);
-    for (let j = 0; j < n; j++) for (let k = 0; k < D; k++) for (let i = 0; i < W; i++) g[at(i, j, k)] = inside(x0 + i, b.y[0] + j * high, z0 + k) || null;
-    const seen = (i: number, j: number, k: number) => !(get(i - 1, j, k) && get(i + 1, j, k) && get(i, j - 1, k) && get(i, j + 1, k) && get(i, j, k - 1) && get(i, j, k + 1));
+    const { high = 3, most = 4, ...p } = o;
+    const [x0, x1] = b.x;
+    const [z0, z1] = b.z;
+    const n = Math.ceil((b.y[1] - b.y[0]) / high);
+    const W = x1 - x0;
+    const D = z1 - z0;
+    const g: (Paint | null)[] = new Array(W * D * n).fill(null);
+    const at = (i: number, j: number, k: number) => i + W * (k + D * j);
+    const get = (i: number, j: number, k: number) =>
+      i < 0 || k < 0 || i >= W || k >= D || j >= n ? null : j < 0 ? "#x" : g[at(i, j, k)];
+    for (let j = 0; j < n; j++)
+      for (let k = 0; k < D; k++)
+        for (let i = 0; i < W; i++) g[at(i, j, k)] = inside(x0 + i, b.y[0] + j * high, z0 + k) || null;
+    const seen = (i: number, j: number, k: number) =>
+      !(
+        get(i - 1, j, k) &&
+        get(i + 1, j, k) &&
+        get(i, j - 1, k) &&
+        get(i, j + 1, k) &&
+        get(i, j, k - 1) &&
+        get(i, j, k + 1)
+      );
     for (let j = 0; j < n; j++) {
-      const used = new Uint8Array(W * D),
-        ax = j % 2 === 0;
+      const used = new Uint8Array(W * D);
+      const ax = j % 2 === 0;
       for (let k = 0; k < D; k++)
         for (let i = 0; i < W; i++) {
           const c = g[at(i, j, k)];
@@ -228,10 +259,11 @@ export class Bricks {
             this.full.add(key(x0 + i, b.y[0] + j * high, z0 + k));
             continue;
           }
-          const can = (I: number, K: number) => I < W && K < D && !used[I + W * K] && g[at(I, j, K)] === c && seen(I, j, K),
-            want = 1 + Math.floor(this.r() * most);
-          let w = 1,
-            d = 1;
+          const can = (I: number, K: number) =>
+            I < W && K < D && !used[I + W * K] && g[at(I, j, K)] === c && seen(I, j, K);
+          const want = 1 + Math.floor(this.r() * most);
+          let w = 1;
+          let d = 1;
           if (ax) {
             while (w < want && can(i + w, k)) w++;
           } else while (d < want && can(i, k + d)) d++;
@@ -259,72 +291,80 @@ export class Bricks {
       b: [number, number, number];
       w: [number, number];
     }
-    const near = o.eye ? (o.near ?? 30) : Infinity,
-      plain = Math.max(33, near * 1.35),
-      from = o.from ?? 0,
-      to = o.to ?? 1,
-      sets = new Map<string, { form: Form; clear: boolean; faint: boolean; list: One[] }>();
-    let y0 = Infinity,
-      y1 = -Infinity;
+    const near = o.eye ? (o.near ?? 30) : Infinity;
+    const plain = Math.max(33, near * 1.35);
+    const from = o.from ?? 0;
+    const to = o.to ?? 1;
+    const sets = new Map<string, { form: Form; clear: boolean; faint: boolean; list: One[] }>();
+    let y0 = Infinity;
+    let y1 = -Infinity;
     for (const r of this.recs) {
       y0 = Math.min(y0, r.y);
       y1 = Math.max(y1, r.y);
     }
-    const Y = new Vector3(0, 1, 0),
-      P = new Vector3(),
-      S = new Vector3(),
-      off = new Vector3(),
-      Q = new Quaternion();
+    const Y = new Vector3(0, 1, 0);
+    const P = new Vector3();
+    const S = new Vector3();
+    const off = new Vector3();
+    const Q = new Quaternion();
     const eye = new Vector3(...(o.eye ?? [0, 0, 0]));
     const add = (f: Form, r: Rec, m: Matrix4, c: Ink, b: [number, number, number]) => {
-      const clear = !!r.clear,
-        faint = !!r.faint || f === "knobfar" || f === "knobtiny",
-        k = f + clear + faint;
+      const clear = !!r.clear;
+      const faint = !!r.faint || f === "knobfar" || f === "knobtiny";
+      const k = f + clear + faint;
       if (!sets.has(k)) sets.set(k, { form: f, clear, faint, list: [] });
       sets.get(k)?.list.push({ m, c, b, w: [r.sway ?? 0, r.y] });
     };
     for (const r of this.recs) {
-      const c = new Ink(r.c),
-        t = 1 + (this.r() - 0.5) * 0.07;
+      const c = new Ink(r.c);
+      const t = 1 + (this.r() - 0.5) * 0.07;
       c.multiplyScalar(t);
       Q.copy(r.q ?? Q.setFromAxisAngle(Y, ((r.turn ?? 0) * Math.PI) / 2));
-      const q = Q.clone(),
-        odd = !r.q && (r.turn ?? 0) % 2;
-      const w = odd ? r.d : r.w,
-        d = odd ? r.w : r.d;
-      const born = from + (to - from) * (r.born ?? Math.min(1, (o.order ? o.order(r) : (r.y - y0) / Math.max(1, y1 - y0)) * 0.82 + this.r() * 0.18)),
-        on = !r.flat && (r.form ?? "box") !== "slope" && r.form !== "cone" && r.form !== "ball" && this.knobs;
-      const kind = r.form ?? "box",
-        far = P.set(r.x, r.y, r.z).distanceTo(eye) - Math.max(w, r.h, d) * 0.5 > plain;
-      add(far && (kind === "box" || kind === "round" || kind === "ball") ? `${kind}far` : kind, r, new Matrix4().compose(P.set(r.x, r.y, r.z), q, S.set(w, r.h, d)), c, [
-        born,
-        r.glow ?? 0,
-        r.form === "ball" ? 4 : r.form === "round" || r.form === "cone" ? 2 : on && !r.q ? 1 : 0,
-      ]);
+      const q = Q.clone();
+      const odd = !r.q && (r.turn ?? 0) % 2;
+      const w = odd ? r.d : r.w;
+      const d = odd ? r.w : r.d;
+      const born =
+        from +
+        (to - from) *
+          (r.born ?? Math.min(1, (o.order ? o.order(r) : (r.y - y0) / Math.max(1, y1 - y0)) * 0.82 + this.r() * 0.18));
+      const on = !r.flat && (r.form ?? "box") !== "slope" && r.form !== "cone" && r.form !== "ball" && this.knobs;
+      const kind = r.form ?? "box";
+      const far = P.set(r.x, r.y, r.z).distanceTo(eye) - Math.max(w, r.h, d) * 0.5 > plain;
+      add(
+        far && (kind === "box" || kind === "round" || kind === "ball") ? `${kind}far` : kind,
+        r,
+        new Matrix4().compose(P.set(r.x, r.y, r.z), q, S.set(w, r.h, d)),
+        c,
+        [born, r.glow ?? 0, r.form === "ball" ? 4 : r.form === "round" || r.form === "cone" ? 2 : on && !r.q ? 1 : 0],
+      );
       if (!on) continue;
-      const top = Math.round((r.y + r.h / 2) / PLATE),
-        grid = !r.q && Math.abs(r.x - r.w / 2 - Math.round(r.x - r.w / 2)) < 0.01 && Math.abs(r.z - r.d / 2 - Math.round(r.z - r.d / 2)) < 0.01,
-        nw = Math.max(1, Math.floor(w + 0.01)),
-        nd = Math.max(1, Math.floor(d + 0.01));
+      const top = Math.round((r.y + r.h / 2) / PLATE);
+      const grid =
+        !r.q &&
+        Math.abs(r.x - r.w / 2 - Math.round(r.x - r.w / 2)) < 0.01 &&
+        Math.abs(r.z - r.d / 2 - Math.round(r.z - r.d / 2)) < 0.01;
+      const nw = Math.max(1, Math.floor(w + 0.01));
+      const nd = Math.max(1, Math.floor(d + 0.01));
       for (let i = 0; i < nw; i++)
         for (let k = 0; k < nd; k++) {
           off.set(i - (nw - 1) / 2, r.h / 2 + KNOB.h / 2, k - (nd - 1) / 2).applyQuaternion(q);
-          const x = r.x + off.x,
-            z = r.z + off.z;
+          const x = r.x + off.x;
+          const z = r.z + off.z;
           if (grid && this.full.has(key(Math.floor(x), top, Math.floor(z)))) continue;
           P.set(x, r.y + off.y, z);
-          const gap = P.distanceTo(eye),
-            f: Form = gap < near ? "knob" : gap < near * 1.6 ? "knobfar" : "knobtiny";
+          const gap = P.distanceTo(eye);
+          const f: Form = gap < near ? "knob" : gap < near * 1.6 ? "knobfar" : "knobtiny";
           add(f, r, new Matrix4().compose(P, q, S.set(KNOB.r * 2, KNOB.h, KNOB.r * 2)), c, [born, r.glow ?? 0, 3]);
         }
     }
     for (const s of sets.values()) {
-      const g = form(s.form).clone(),
-        n = s.list.length,
-        { material, depth } = setPlastic(this.shared, s.clear, o.drop, o.rise),
-        mesh = new InstancedMesh(g, material, n),
-        B = new Float32Array(n * 3),
-        W = new Float32Array(n * 2);
+      const g = form(s.form).clone();
+      const n = s.list.length;
+      const { material, depth } = setPlastic(this.shared, s.clear, o.drop, o.rise);
+      const mesh = new InstancedMesh(g, material, n);
+      const B = new Float32Array(n * 3);
+      const W = new Float32Array(n * 2);
       s.list.forEach((x, i) => {
         mesh.setMatrixAt(i, x.m);
         mesh.setColorAt(i, x.c);

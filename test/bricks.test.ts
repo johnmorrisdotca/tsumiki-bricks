@@ -1,7 +1,29 @@
-import { InstancedMesh, type MeshStandardMaterial, ShaderLib, type WebGLProgramParametersWithUniforms, type WebGLRenderer } from "three";
+import {
+  InstancedMesh,
+  type MeshStandardMaterial,
+  ShaderLib,
+  type WebGLProgramParametersWithUniforms,
+  type WebGLRenderer,
+} from "three";
 import { expect, test } from "vitest";
 import { THING_IDS, THINGS } from "../src/index.ts";
-import { Bricks, bubbles, form, Garden, house, jointPlastic, live, mix, peg, sea, setPlastic, skirt, thing, tree, WAVE } from "../src/three.ts";
+import {
+  Bricks,
+  bubbles,
+  form,
+  Garden,
+  house,
+  jointPlastic,
+  live,
+  mix,
+  peg,
+  sea,
+  setPlastic,
+  skirt,
+  thing,
+  tree,
+  WAVE,
+} from "../src/three.ts";
 
 const meshes = (b: Bricks) => {
   const all: InstancedMesh[] = [];
@@ -11,9 +33,21 @@ const meshes = (b: Bricks) => {
   return all;
 };
 /** parts by kind: 0 plain, 1 with knobs, 2 round, 3 knob, 4 ball */
-const count = (b: Bricks, kind: number) => meshes(b).reduce((sum, mesh) => sum + Array.from({ length: mesh.count }, (_, i) => mesh.geometry.getAttribute("aB").getZ(i)).filter((one) => one === kind).length, 0);
-const triangles = (b: Bricks) => meshes(b).reduce((sum, mesh) => sum + ((mesh.geometry.index?.count ?? 0) / 3) * mesh.count, 0);
-const print = (b: Bricks) => meshes(b).map((mesh) => [...mesh.instanceMatrix.array].join()).join("|");
+const count = (b: Bricks, kind: number) =>
+  meshes(b).reduce(
+    (sum, mesh) =>
+      sum +
+      Array.from({ length: mesh.count }, (_, i) => mesh.geometry.getAttribute("aB").getZ(i)).filter(
+        (one) => one === kind,
+      ).length,
+    0,
+  );
+const triangles = (b: Bricks) =>
+  meshes(b).reduce((sum, mesh) => sum + ((mesh.geometry.index?.count ?? 0) / 3) * mesh.count, 0);
+const print = (b: Bricks) =>
+  meshes(b)
+    .map((mesh) => [...mesh.instanceMatrix.array].join())
+    .join("|");
 
 test("a brick has a knob for each stud, and none under another brick", () => {
   const one = new Bricks().put(0, 0, 0, 4, 3, 2, "red");
@@ -35,14 +69,34 @@ test("a brick has a knob for each stud, and none under another brick", () => {
 test("a wall leaves its holes open and fills every other place, both ways", () => {
   for (const along of ["x", "z"] as const) {
     const b = new Bricks().wall(0, 0, 0, 9, 3, (i, r) => (r === 1 && i === 4 ? null : "white"), { along });
-    for (let i = 0; i < 9; i++) for (let r = 0; r < 3; r++) expect(along === "x" ? b.taken(i, r * 3, 0) : b.taken(0, r * 3, i)).toBe(!(r === 1 && i === 4));
+    for (let i = 0; i < 9; i++)
+      for (let r = 0; r < 3; r++)
+        expect(along === "x" ? b.taken(i, r * 3, 0) : b.taken(0, r * 3, i)).toBe(!(r === 1 && i === 4));
   }
 });
 
 test("ground covers every place once, and a solid shape is hollow", () => {
   const area = (b: Bricks) => b.recs.reduce((sum, { w, d }) => sum + w * d, 0);
-  expect(area(new Bricks().ground(-5, 5, -4, 4, () => 0, () => "green"))).toBe(80);
-  const hill = new Bricks().ground(-6, 6, -6, 6, (x, z) => 12 - Math.abs(x) - Math.abs(z), (x) => (x > 4 ? null : "green"));
+  expect(
+    area(
+      new Bricks().ground(
+        -5,
+        5,
+        -4,
+        4,
+        () => 0,
+        () => "green",
+      ),
+    ),
+  ).toBe(80);
+  const hill = new Bricks().ground(
+    -6,
+    6,
+    -6,
+    6,
+    (x, z) => 12 - Math.abs(x) - Math.abs(z),
+    (x) => (x > 4 ? null : "green"),
+  );
   expect(area(hill)).toBeGreaterThanOrEqual(12 * 11);
   const cube = new Bricks().solid({ x: [0, 8], y: [0, 24], z: [0, 8] }, () => "red");
   expect(area(cube)).toBeLessThan(8 * 8 * 8);
@@ -76,7 +130,8 @@ test("bricks far from the eye are simpler", () => {
   const row = (eye?: [number, number, number]) => {
     const b = new Bricks();
     const part = b.part(0, 0, -20);
-    for (const one of [b, part]) for (let x = 0; x < 200; x += 4) one.put(x, 0, 0, 4, 3, 2, "red").put(x, 0, 4, 2, 3, 2, "red", { form: "round" });
+    for (const one of [b, part])
+      for (let x = 0; x < 200; x += 4) one.put(x, 0, 0, 4, 3, 2, "red").put(x, 0, 4, 2, 3, 2, "red", { form: "round" });
     b.done({ eye });
     return triangles(b);
   };
@@ -105,7 +160,9 @@ test("the helpers take their options", () => {
   g.rock(30, 0, 5, 18, 4, { hole: 2, colors: ["grey"] });
   g.grass(0, 20);
   expect(b.recs.filter(({ sway }) => sway === WAVE)).toHaveLength(5);
-  expect(b.recs.every(({ x, y, z, w, h, d }) => [x, y, z, w, h, d].every(Number.isFinite) && w > 0 && h > 0 && d > 0)).toBe(true);
+  expect(
+    b.recs.every(({ x, y, z, w, h, d }) => [x, y, z, w, h, d].every(Number.isFinite) && w > 0 && h > 0 && d > 0),
+  ).toBe(true);
   expect(["red", "blue"]).toContain(mix(3, 4, ["red", "blue"]));
 });
 
@@ -114,7 +171,10 @@ test("a rounded block is closed: every edge belongs to two triangles", () => {
     const shape = form(name);
     const p = shape.getAttribute("position");
     const n = shape.getAttribute("aIn");
-    const at = (i: number) => [p.getX(i) - n.getX(i) * 0.05, p.getY(i) - n.getY(i) * 0.05, p.getZ(i) - n.getZ(i) * 0.05].map((x) => Math.round(x * 1e4)).join();
+    const at = (i: number) =>
+      [p.getX(i) - n.getX(i) * 0.05, p.getY(i) - n.getY(i) * 0.05, p.getZ(i) - n.getZ(i) * 0.05]
+        .map((x) => Math.round(x * 1e4))
+        .join();
     const edges = new Map<string, number>();
     const index = shape.index?.array ?? [];
     for (let i = 0; i < index.length; i += 3) {
@@ -125,13 +185,19 @@ test("a rounded block is closed: every edge belongs to two triangles", () => {
         edges.set(`${a}>${b}`, (edges.get(`${a}>${b}`) ?? 0) + 1);
       }
     }
-    for (const edge of edges.keys()) expect(edges.has(edge.split(">").reverse().join(">")), `${name} ${edge}`).toBe(true);
+    for (const edge of edges.keys())
+      expect(edges.has(edge.split(">").reverse().join(">")), `${name} ${edge}`).toBe(true);
   }
 });
 
 test("the plastic finds every place in three.js' shaders that it adds to", () => {
   const swim = { value: { x: 0 } } as never;
-  for (const { material, depth } of [setPlastic(live(), false), setPlastic(live(), true), jointPlastic(live(), { at: [1] }, 10, swim), jointPlastic(live(), { at: [], up: true, flap: [0, 1, 1, 0] }, 10, swim, true)]) {
+  for (const { material, depth } of [
+    setPlastic(live(), false),
+    setPlastic(live(), true),
+    jointPlastic(live(), { at: [1] }, 10, swim),
+    jointPlastic(live(), { at: [], up: true, flap: [0, 1, 1, 0] }, 10, swim, true),
+  ]) {
     const lit = { ...ShaderLib.standard, uniforms: {} } as unknown as WebGLProgramParametersWithUniforms;
     material.onBeforeCompile(lit, {} as WebGLRenderer);
     for (const word of ["vWP = ", "vStud = ", "transformed"]) expect(lit.vertexShader).toContain(word);

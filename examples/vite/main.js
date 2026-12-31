@@ -1,3 +1,3 @@
-import { start } from './bricks.js';
+import { start } from "./bricks.js";
 
-start(document.querySelector('canvas'));
+start(document.querySelector("canvas"));

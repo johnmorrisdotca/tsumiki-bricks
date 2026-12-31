@@ -20,7 +20,9 @@ test.each(singles)("%s is sound: whole triangles, few joints, one length", (id) 
   // from the head to the tail
   expect([...joints.at].sort((a, b) => b - a)).toEqual(joints.at);
   const seg = geometry.getAttribute("aSeg");
-  expect(Math.max(...Array.from({ length: seg.count }, (_, i) => seg.getX(i)))).toBeLessThanOrEqual(Math.max(joints.at.length, 0));
+  expect(Math.max(...Array.from({ length: seg.count }, (_, i) => seg.getX(i)))).toBeLessThanOrEqual(
+    Math.max(joints.at.length, 0),
+  );
   geometry.computeBoundingBox();
   const size = geometry.boundingBox?.getSize(new Vector3()) ?? new Vector3();
   expect(Math.max(size.x, size.y, size.z)).toBeGreaterThan(long * 0.7);

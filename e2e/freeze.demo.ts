@@ -2,12 +2,17 @@
 import { COUNT_SCRIPT, canvasSize, gpuObjects, readCounts } from "@johnmorrisdotca/kazoku-ui/testing";
 import { expect, type Page, test } from "@playwright/test";
 
-const shows = (page: Page, show: string) => expect(page.locator("#stage")).toHaveAttribute("data-shows", new RegExp(`^show=${show}&`), { timeout: 60_000 });
+const shows = (page: Page, show: string) =>
+  expect(page.locator("#stage")).toHaveAttribute("data-shows", new RegExp(`^show=${show}&`), { timeout: 60_000 });
 async function drew(page: Page, ms: number) {
   const before = await readCounts(page);
   await page.waitForTimeout(ms);
   const after = await readCounts(page);
-  return { draws: after.draws - before.draws, asked: after.rafRequests - before.rafRequests, ran: after.rafCallbacks - before.rafCallbacks };
+  return {
+    draws: after.draws - before.draws,
+    asked: after.rafRequests - before.rafRequests,
+    ran: after.rafCallbacks - before.rafCallbacks,
+  };
 }
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(COUNT_SCRIPT);
@@ -26,7 +31,9 @@ test("nothing is drawn at rest, and one frame waits at a time while it is turned
   await page.waitForTimeout(1500);
   const after = await readCounts(page);
   expect(after.draws).toBeGreaterThan(before.draws);
-  expect(Math.abs(after.rafRequests - before.rafRequests - (after.rafCallbacks - before.rafCallbacks))).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(after.rafRequests - before.rafRequests - (after.rafCallbacks - before.rafCallbacks)),
+  ).toBeLessThanOrEqual(1);
 });
 
 test("nothing is drawn out of sight", async ({ page }) => {

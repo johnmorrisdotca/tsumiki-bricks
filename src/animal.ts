@@ -1,4 +1,4 @@
-import { BufferGeometry, Color as Ink, Float32BufferAttribute, Quaternion, Vector3 } from "three";
+import { BufferGeometry, Float32BufferAttribute, Color as Ink, Quaternion, Vector3 } from "three";
 import { PLATE, type Rec } from "./build.ts";
 import { type Color, hexOf, type Paint } from "./colors.ts";
 import type { Joints } from "./plastic.ts";
@@ -31,37 +31,53 @@ export class Beast {
   /** The same piece on both sides. */
   both(x: number, y: number, z: number, w: number, h: number, d: number, c: Paint, o: Partial<Piece> = {}) {
     for (const s of [1, -1] as const)
-      this.add(x, y, z * s, w, h, d, c, { ...o, flap: o.flap && s, hz: (o.hz ?? 0) * s, q: o.q && (s > 0 ? o.q : new Quaternion(-o.q.x, -o.q.y, o.q.z, o.q.w)) });
+      this.add(x, y, z * s, w, h, d, c, {
+        ...o,
+        flap: o.flap && s,
+        hz: (o.hz ?? 0) * s,
+        q: o.q && (s > 0 ? o.q : new Quaternion(-o.q.x, -o.q.y, o.q.z, o.q.w)),
+      });
     return this;
   }
   /** Round eyes on the flanks: a white tile, a black one, and a glint. */
   eyes(x: number, y: number, z: number, r = 0.5, o: Partial<Piece> & { iris?: Color } = {}) {
-    const q = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2),
-      { iris = "white", ...p } = o;
+    const q = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2);
+    const { iris = "white", ...p } = o;
     this.both(x, y, z + 0.06, r * 2, 0.16, r * 2, iris, { form: "round", q, ...p });
     this.both(x + r * 0.12, y, z + 0.17, r * 1.25, 0.12, r * 1.25, "black", { form: "round", q, ...p });
-    return this.both(x + r * 0.36, y + r * 0.3, z + 0.24, r * 0.36, 0.05, r * 0.36, "white", { form: "round", q, glow: 0.4, ...p });
+    return this.both(x + r * 0.36, y + r * 0.3, z + 0.24, r * 0.36, 0.05, r * 0.36, "white", {
+      form: "round",
+      q,
+      glow: 0.4,
+      ...p,
+    });
   }
   /**
    * A body out of layers one plate high. For each stud along and each plate up, `at` gives a colour and how many studs wide the body is there; below one stud it is a fin.
    * Equal neighbours become one brick.
    */
-  body(len: number, rows: [number, number], at: (x: number, y: number) => [Paint, number] | null, seg: (x: number) => number = () => 0, most = 6) {
+  body(
+    len: number,
+    rows: [number, number],
+    at: (x: number, y: number) => [Paint, number] | null,
+    seg: (x: number) => number = () => 0,
+    most = 6,
+  ) {
     const grid = new Map<string, [Paint, number]>();
     for (let y = rows[0]; y < rows[1]; y++)
       for (let x = 0; x < len; x++) {
         const q = at(x, y);
         if (q) grid.set(`${x},${y}`, [q[0], q[1]]);
       }
-    const get = (x: number, y: number) => grid.get(`${x},${y}`),
-      same = (a?: [Paint, number], b?: [Paint, number]) => !!a && !!b && a[0] === b[0] && a[1] === b[1],
-      used = new Set<string>();
+    const get = (x: number, y: number) => grid.get(`${x},${y}`);
+    const same = (a?: [Paint, number], b?: [Paint, number]) => !!a && !!b && a[0] === b[0] && a[1] === b[1];
+    const used = new Set<string>();
     for (let y = rows[0]; y < rows[1]; y++)
       for (let x = 0; x < len; x++) {
         const q = get(x, y);
         if (!q || used.has(`${x},${y}`)) continue;
-        const s = seg(x),
-          lim = 2 + ((x * 7 + y * 13) & 3) + (most > 6 ? 2 : 0);
+        const s = seg(x);
+        const lim = 2 + ((x * 7 + y * 13) & 3) + (most > 6 ? 2 : 0);
         let n = 1;
         while (n < lim && same(get(x + n, y), q) && !used.has(`${x + n},${y}`) && seg(x + n) === s) n++;
         let h = 1;
@@ -73,7 +89,8 @@ export class Beast {
         if (h === 2) h = 1;
         for (let j = 0; j < h; j++) for (let i = 0; i < n; i++) used.add(`${x + i},${y + j}`);
         this.add(x + n / 2, (y + h / 2) * PLATE, 0, n, h * PLATE, q[1], q[0], { seg: s, flat: q[1] < 1 });
-        for (let i = 0; i < n; i++) for (let j = 0; j < h; j++) for (let k = 0; k < q[1]; k++) this.full.add(key(x + i, y + j, k - q[1] / 2));
+        for (let i = 0; i < n; i++)
+          for (let j = 0; j < h; j++) for (let k = 0; k < q[1]; k++) this.full.add(key(x + i, y + j, k - q[1] / 2));
       }
     this.covered = (x, y, z) => {
       const q = get(Math.floor(x), y);
@@ -84,30 +101,40 @@ export class Beast {
   private covered: (x: number, y: number, z: number) => boolean = () => false;
   /** Bakes everything into one shape of the length `len` in studs, with its middle at `mid`. */
   model(len: number, mid: [number, number], joints: Joints, clear = false): Shape {
-    const P: number[] = [],
-      N: number[] = [],
-      K: number[] = [],
-      S: number[] = [],
-      BL: number[] = [],
-      BS: number[] = [],
-      BX: number[] = [],
-      I: number[] = [],
-      v = new Vector3(),
-      n = new Vector3(),
-      one = new Quaternion(),
-      Y = new Vector3(0, 1, 0);
+    const P: number[] = [];
+    const N: number[] = [];
+    const K: number[] = [];
+    const S: number[] = [];
+    const BL: number[] = [];
+    const BS: number[] = [];
+    const BX: number[] = [];
+    const I: number[] = [];
+    const v = new Vector3();
+    const n = new Vector3();
+    const one = new Quaternion();
+    const Y = new Vector3(0, 1, 0);
     // Large animals have hundreds of bricks: plain boxes there, the seams come from the shader.
     const many = this.recs.length > 40;
-    const bake = (f: Form, r: Piece, x: number, y: number, z: number, w: number, h: number, d: number, kind: number) => {
-      const g = form(f),
-        p = g.getAttribute("position"),
-        m = g.getAttribute("normal"),
-        a = g.getAttribute("aIn"),
-        base = P.length / 3,
-        q = r.q ?? (r.turn ? new Quaternion().setFromAxisAngle(Y, (r.turn * Math.PI) / 2) : one),
-        c = new Ink(r.c),
-        seed = Math.abs(Math.sin(r.x * 12.98 + r.y * 78.2 + r.z * 3.1)),
-        e = [w, h, d].map((q) => Math.min(EDGE, q * 0.3));
+    const bake = (
+      f: Form,
+      r: Piece,
+      x: number,
+      y: number,
+      z: number,
+      w: number,
+      h: number,
+      d: number,
+      kind: number,
+    ) => {
+      const g = form(f);
+      const p = g.getAttribute("position");
+      const m = g.getAttribute("normal");
+      const a = g.getAttribute("aIn");
+      const base = P.length / 3;
+      const q = r.q ?? (r.turn ? new Quaternion().setFromAxisAngle(Y, (r.turn * Math.PI) / 2) : one);
+      const c = new Ink(r.c);
+      const seed = Math.abs(Math.sin(r.x * 12.98 + r.y * 78.2 + r.z * 3.1));
+      const e = [w, h, d].map((q) => Math.min(EDGE, q * 0.3));
       c.multiplyScalar(0.97 + seed * 0.06);
       for (let i = 0; i < p.count; i++) {
         v.set(p.getX(i) * w - a.getX(i) * e[0], p.getY(i) * h - a.getY(i) * e[1], p.getZ(i) * d - a.getZ(i) * e[2]);
@@ -139,21 +166,21 @@ export class Beast {
         r.form === "ball" ? 4 : r.form === "round" || r.form === "cone" ? 2 : on ? 1 : 0,
       );
       if (!on) continue;
-      const nw = Math.max(1, Math.round(r.w)),
-        nd = Math.max(1, Math.round(r.d)),
-        top = Math.round((r.y + r.h / 2) / PLATE);
+      const nw = Math.max(1, Math.round(r.w));
+      const nd = Math.max(1, Math.round(r.d));
+      const top = Math.round((r.y + r.h / 2) / PLATE);
       for (let i = 0; i < nw; i++)
         for (let j = 0; j < nd; j++) {
           v.set(i - (nw - 1) / 2, r.h / 2 + KNOB.h / 2, j - (nd - 1) / 2);
           if (r.q) v.applyQuaternion(r.q);
-          const x = r.x + v.x,
-            z = r.z + v.z;
+          const x = r.x + v.x;
+          const z = r.z + v.z;
           if (!r.flap && this.covered(x, top, z)) continue;
           bake(many || len > 26 ? "knobfar" : "knob", r, x, r.y + v.y, z, KNOB.r * 2, KNOB.h, KNOB.r * 2, 3);
         }
     }
-    const g = new BufferGeometry(),
-      set = (id: string, l: number[], s: number) => g.setAttribute(id, new Float32BufferAttribute(l, s));
+    const g = new BufferGeometry();
+    const set = (id: string, l: number[], s: number) => g.setAttribute(id, new Float32BufferAttribute(l, s));
     set("position", P, 3);
     set("normal", N, 3);
     set("color", K, 3);

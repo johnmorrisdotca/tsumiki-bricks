@@ -13,11 +13,22 @@ const installed = at(`.usage/node_modules/${name}`);
 const port = Number(process.env.PORT ?? 8577);
 rmSync(at(".usage"), { recursive: true, force: true });
 mkdirSync(installed, { recursive: true });
-const [packed] = JSON.parse(execFileSync("npm", ["pack", "--json", "--ignore-scripts", "--pack-destination", at(".usage")], { cwd: at(""), encoding: "utf8" })) as { filename: string }[];
+const [packed] = JSON.parse(
+  execFileSync("npm", ["pack", "--json", "--ignore-scripts", "--pack-destination", at(".usage")], {
+    cwd: at(""),
+    encoding: "utf8",
+  }),
+) as { filename: string }[];
 execFileSync("tar", ["-xzf", at(`.usage/${packed.filename}`), "-C", installed, "--strip-components=1"]);
 writeFileSync(at(".usage/package.json"), '{"private":true,"type":"module"}');
 cpSync(at("examples/vite"), at(".usage/vite"), { recursive: true });
-await build({ configFile: false, root: at(".usage/vite"), base: "./", logLevel: "error", build: { outDir: at(".usage/out"), chunkSizeWarningLimit: 2000 } });
+await build({
+  configFile: false,
+  root: at(".usage/vite"),
+  base: "./",
+  logLevel: "error",
+  build: { outDir: at(".usage/out"), chunkSizeWarningLimit: 2000 },
+});
 
 const kinds: Record<string, string> = { html: "text/html", js: "text/javascript" };
 const server = createServer((request, response) => {
@@ -29,13 +40,17 @@ const server = createServer((request, response) => {
   response.writeHead(200, { "content-type": kinds[file.split(".").pop() ?? ""] ?? "application/octet-stream" });
   createReadStream(file).pipe(response);
 }).listen(port, "127.0.0.1");
-const browser = await chromium.launch({ args: [...SOFTWARE_GL_ARGS], executablePath: process.env.CHROMIUM || undefined });
+const browser = await chromium.launch({
+  args: [...SOFTWARE_GL_ARGS],
+  executablePath: process.env.CHROMIUM || undefined,
+});
 try {
   const page = await browser.newPage({ viewport: { width: 520, height: 400 } });
   const wrong: string[] = [];
   page.on("pageerror", (problem) => wrong.push(problem.message));
   page.on("response", (response) => {
-    if (response.status() >= 400 && !response.url().endsWith("favicon.ico")) wrong.push(`${response.status()} ${response.url()}`);
+    if (response.status() >= 400 && !response.url().endsWith("favicon.ico"))
+      wrong.push(`${response.status()} ${response.url()}`);
   });
   await page.goto(`http://127.0.0.1:${port}/`);
   let size = 0;

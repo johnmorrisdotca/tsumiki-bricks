@@ -1,5 +1,13 @@
 // The look of the plastic, as an addition to three.js' own standard material, so that lamps, shadows and surroundings work as usual. Everything is measured in studs.
-import { MeshDepthMaterial, MeshStandardMaterial, RGBADepthPacking, Vector2, Vector4, type IUniform, type Material } from "three";
+import {
+  type IUniform,
+  type Material,
+  MeshDepthMaterial,
+  MeshStandardMaterial,
+  RGBADepthPacking,
+  Vector2,
+  Vector4,
+} from "three";
 import { EDGE } from "./shapes.ts";
 
 /** What a set of bricks shares. The caller moves the time on; nothing here reads a clock. */
@@ -9,7 +17,12 @@ export interface Live {
   /** 1 when joints move in small steps, as in a stop-motion film */ uSnap: IUniform<number>;
   /** 0 by day to 1 at night, for windows and lamps */ uNight: IUniform<number>;
 }
-export const live = (): Live => ({ uTime: { value: 0 }, uBuild: { value: 0 }, uSnap: { value: 1 }, uNight: { value: 0 } });
+export const live = (): Live => ({
+  uTime: { value: 0 },
+  uBuild: { value: 0 },
+  uSnap: { value: 1 },
+  uNight: { value: 0 },
+});
 
 const NOISE = /* glsl */ `
 float tH(vec3 p){ p = fract(p*vec3(.1031,.1030,.0973)); p += dot(p, p.yzx+33.33); return fract((p.x+p.y)*p.z); }
@@ -25,7 +38,8 @@ const COLOR = /* glsl */ `{
   vec3 q = vBL + floor(vBX.x*97.); tScr = smoothstep(.70, .95, tN(vec3(dot(q, vec3(.8,.3,.5))*46., dot(q, vec3(-.5,.2,.8))*1.7, vBX.x*50.)))*near;
   diffuseColor.rgb *= 1. + tScr*.05; }`;
 /** Moulded parts are never quite flat, which shows in the shine. */
-const NORMAL = "{ vec3 q = vBL*1.15 + vBX.x*61.; vec3 w = vec3(tN(q), tN(q+19.), tN(q+37.)) - .5; normal = normalize(normal + w*.075); }";
+const NORMAL =
+  "{ vec3 q = vBL*1.15 + vBX.x*61.; vec3 w = vec3(tN(q), tN(q+19.), tN(q+37.)) - .5; normal = normalize(normal + w*.075); }";
 /** A large soft lamp mirrored in the plastic, and the light of parts that glow. */
 const GLOW = /* glsl */ `{
   vec3 V = normalize(vWP - cameraPosition), N = inverseTransformDirection(normal, viewMatrix), R = reflect(V, N); float F = .05 + .95*pow(1. - max(dot(-V, N), 0.), 5.);
@@ -92,14 +106,32 @@ const place = (shown: string) => /* glsl */ `{
   else if(aW.x > 50.){ vec2 at = instanceMatrix[3].xz; float w = sin(at.x*.16 + uTime*.7)*1.3 + sin(at.y*.23 - uTime*.9 + at.x*.07)*1.1; mv.y += floor(w + .5)/3.; }
   else if(aW.x > 0.){ float t = uTime*.9; vec2 at = instanceMatrix[3].xz*.13; mv.xz += aW.x*vec2(sin(t + at.x + at.y - aW.y*.5), .55*cos(t*.8 + at.x*1.3 - aW.y*.4)); }
   if(there) transformed += vec3(dot(mv, instanceMatrix[0].xyz), dot(mv, instanceMatrix[1].xyz), dot(mv, instanceMatrix[2].xyz))/(bs*bs); else transformed = vec3(0.); ${shown} }`;
-const SHOWN = "vBL = bl; vBS = bs; vBX = vec3(fract(sin(dot(instanceMatrix[3].xyz, vec3(4.67, 28.2, 13.6)))*437.5), aB.y, aB.z);";
+const SHOWN =
+  "vBL = bl; vBS = bs; vBX = vec3(fract(sin(dot(instanceMatrix[3].xyz, vec3(4.67, 28.2, 13.6)))*437.5), aB.y, aB.z);";
 const surface = (clear: boolean, jointed = false) =>
-  new MeshStandardMaterial({ vertexColors: jointed, roughness: clear ? 0.12 : 0.3, envMapIntensity: clear ? 1.1 : 0.75, transparent: clear, opacity: clear ? 0.45 : 1 });
+  new MeshStandardMaterial({
+    vertexColors: jointed,
+    roughness: clear ? 0.12 : 0.3,
+    envMapIntensity: clear ? 1.1 : 0.75,
+    transparent: clear,
+    opacity: clear ? 0.45 : 1,
+  });
 
 /** `drop`: how high a brick falls from when it is put on. `rise`: where rising parts begin, and how far they go. */
 export function setPlastic(shared: Live, clear: boolean, drop = 6, rise: readonly [number, number] = [0, 1]): Stuff {
-  const uniforms = { ...shared, uDrop: { value: drop }, uRise: { value: new Vector2(...rise) }, uClear: { value: clear ? 1 : 0 } };
-  return made(surface(clear), { key: `set-${clear}`, uniforms, head: SET, vertex: place(SHOWN), depthVertex: place("") });
+  const uniforms = {
+    ...shared,
+    uDrop: { value: drop },
+    uRise: { value: new Vector2(...rise) },
+    uClear: { value: clear ? 1 : 0 },
+  };
+  return made(surface(clear), {
+    key: `set-${clear}`,
+    uniforms,
+    head: SET,
+    vertex: place(SHOWN),
+    depthVertex: place(""),
+  });
 }
 
 /**
@@ -124,7 +156,13 @@ export interface Joints {
   ];
 }
 /** `long` is the animal's length in studs. */
-export function jointPlastic(shared: Live, joints: Joints, long: number, swim: IUniform<Vector4>, clear = false): Stuff {
+export function jointPlastic(
+  shared: Live,
+  joints: Joints,
+  long: number,
+  swim: IUniform<Vector4>,
+  clear = false,
+): Stuff {
   const [rest, far, times, along] = joints.flap ?? [0, 0.35, 1, 0];
   const uniforms = {
     ...shared,

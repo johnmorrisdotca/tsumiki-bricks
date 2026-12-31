@@ -1,8 +1,8 @@
 // One model for an iframe: embed.html?show=tugboat&move=1&night=1&lang=ja. Drag to look round.
 import "@johnmorrisdotca/kazoku-ui/page-frame/define";
 import { choiceFrom } from "./choice.ts";
-import { Stage } from "./stage.ts";
 import { minutes } from "./minutes.ts";
+import { Stage } from "./stage.ts";
 import { nameOf } from "./words.ts";
 
 const box = document.getElementById("stage") as HTMLElement;
