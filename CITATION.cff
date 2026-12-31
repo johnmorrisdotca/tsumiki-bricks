@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "If you use Tsumiki Bricks, please cite it."
+repository-artifact: "https://www.npmjs.com/package/@johnmorrisdotca/tsumiki-bricks"
+title: "Tsumiki Bricks"
+abstract: "Toy bricks for three.js: animals with joints, houses, trees and boats brick by brick, any picture live in bricks, and clock digits, all made in code."
+type: software
+authors:
+  - family-names: Morris
+    given-names: John
+license: MIT
+version: "0.1.0"
+date-released: "2026-12-31"
+repository-code: "https://github.com/johnmorrisdotca/tsumiki-bricks"
+url: "https://johnmorrisdotca.github.io/tsumiki-bricks/"
+keywords:
+  - "bricks"
+  - "toy-bricks"
+  - "building-blocks"
+  - "threejs"
+  - "webgl"
+  - "3d"
+  - "3d-models"
+  - "procedural"
+  - "low-poly"
+  - "animals"
+  - "fish"
+  - "houses"
+  - "boats"
+  - "coral-reef"
+  - "clock"
+  - "mosaic"
+  - "pixel-art"
+  - "stop-motion"
+  - "typescript"
+  - "zero-dependencies"
+  - "ブロック"
+  - "積み木"
+  - "おもちゃ"
+  - "3Dモデル"
+  - "モザイク"
+  - "時計"

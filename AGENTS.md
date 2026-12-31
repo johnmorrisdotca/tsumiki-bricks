@@ -46,8 +46,8 @@ Template: kazoku-ui templates/AGENTS.md. When adopting it, copy it to the repo r
 | Repo | `johnmorrisdotca/tsumiki-bricks` |
 | Board | not set up yet |
 | Title prefix and `--area` | `tsumiki-bricks` |
-| Ports | 8575 to 8599: 8575 the demo, 8576 the tests, 8577 the example page, 8578 and up anything else (provisional: to be entered in the family's table) |
-| Checks before a push | `pnpm check`, `pnpm test:demo`, `pnpm test:usage` |
+| Ports | 8575 to 8599: 8575 the demo, 8576 the tests, 8577 and up anything else (provisional: to be entered in the family's table) |
+| Checks before a push | `pnpm check`, `pnpm test:demo`, `pnpm test:freeze` |
 | Release | `release.yml` → `reusable-release.yml` (first publish needs John's approval) |
 
 ## This repo
@@ -55,5 +55,4 @@ Template: kazoku-ui templates/AGENTS.md. When adopting it, copy it to the repo r
 Toy bricks for three.js. `CONTRIBUTING.md` holds the rules of the code.
 
 - **Our own bricks.** No maker's name, logo, figures, measures or models, in code, words or pictures. People are turned pegs, as on an old wooden toy.
-- **It came out of `suizokukan-aquarium`,** where the brick scenes still use their own copy. Its scenes stay there; what any scene can use lives here.
-- **Check pictures before a commit** for records that a tool has signed into them. Pictures in `docs/images` are taken from the demo.
+- **Check pictures before a commit** for records that a tool has signed into them. Pictures in `docs/images` are taken from the demo. `pnpm pictures` takes them, and `pnpm cards` takes the ones in `demo/cards` after a model has changed.

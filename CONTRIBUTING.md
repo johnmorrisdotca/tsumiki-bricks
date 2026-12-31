@@ -30,14 +30,16 @@ Thank you for helping. Bug reports, ideas and pull requests are welcome in the [
 ## Commands
 
 ```sh
-pnpm dev            # the demo on http://127.0.0.1:8575/
-pnpm check          # lint, file lengths, strict types, build, the packed package, tests with coverage
-pnpm test:demo      # the demo in a real browser: use, accessibility, and that it never freezes a machine
-pnpm test:usage     # the example page against the packed package
-pnpm verify         # check and test:demo
+pnpm site && pnpm preview   # the demo on http://127.0.0.1:8575/
+pnpm check                  # lint, file lengths, types, the packed package, the examples, tests with coverage, the guides and the README
+pnpm test:demo              # the demo in a real browser: use and accessibility, on a desk and a phone size
+pnpm test:freeze            # that the demo draws nothing at rest and gives back what it takes
+pnpm cards                  # the pictures of the models in demo/cards, after a model has changed
+pnpm pictures               # the README's pictures and the thumbnails
+pnpm family:readme          # the list of packages in the README
 ```
 
-`CHROMIUM=/path/to/chromium pnpm test:demo` uses a browser that is already installed. Coverage floors are in `vitest.config.ts` and only rise.
+`CHROMIUM=/path/to/chromium pnpm test:demo` uses a browser that is already installed. Coverage floors are in `vitest.config.ts` and only rise. The files that `scripts/` shares with the family (`check-standard.mjs`, `family-thumbnail.mjs`, `readme-lint.mjs`, `readme-pictures-lib.mjs`, `release-notes.mjs`) are copies: change them in kazoku-ui, not here.
 
 ## Commits and pull requests
 
