@@ -1,0 +1,27 @@
+{
+  "title": "Tsumiki Bricks",
+  "kana": "積み木",
+  "job": "toy bricks for three.js",
+  "home": "getting-started",
+  "name": {
+    "en": "積み木 (tsumiki) are the wooden building blocks that Japanese children play with.",
+    "ja": "「積み木」は、積み重ねて遊ぶ木のおもちゃのことです。"
+  },
+  "pitch": {
+    "en": "Animals, houses, trees and boats brick by brick, any picture as a wall of bricks, and clock digits.",
+    "ja": "生き物、家、木、船をブロックで一つずつ組み立てます。画像を映すブロックの壁や、時計の数字もあります。"
+  },
+  "credits": {
+    "en": "Every brick, animal and house is our own design, made in code. Not affiliated with any maker of toy bricks.",
+    "ja": "ブロック、生き物、家はすべて独自のデザインで、コードで作っています。ブロック玩具のメーカーとは関係ありません。",
+    "href": "https://github.com/johnmorrisdotca/tsumiki-bricks/blob/main/NOTICE.md"
+  },
+  "entries": {
+    ".": { "en": "Names, colours and digits as data", "ja": "名前、色、数字のデータ", "platform": "browser" },
+    "./three": {
+      "en": "Bricks, models, pictures and clocks for three.js",
+      "ja": "three.js のブロック、モデル、画像の壁、時計",
+      "platform": "browser"
+    }
+  }
+}
