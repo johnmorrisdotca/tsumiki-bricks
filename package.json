@@ -87,7 +87,7 @@
     "check:wording": "kazoku-wording",
     "family:readme": "kazoku-family-readme",
     "docs:check": "kazoku-docs-site check",
-    "check": "pnpm lint && pnpm check:lines && pnpm typecheck && pnpm test:package && pnpm test:usage && pnpm test:coverage && pnpm docs:check && kazoku-family-readme --check && pnpm check:wording",
+    "check": "pnpm lint && pnpm check:lines && pnpm test:package && pnpm typecheck && pnpm test:usage && pnpm test:coverage && pnpm docs:check && kazoku-family-readme --check && pnpm check:wording",
     "prepublishOnly": "pnpm check"
   },
   "peerDependencies": {
