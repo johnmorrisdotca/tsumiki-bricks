@@ -18,7 +18,7 @@ export default defineConfig({
   reporter: "list",
   use: { baseURL: `http://127.0.0.1:${port}`, reducedMotion: "reduce", locale: "en-US" },
   webServer: {
-    command: `vite preview --port ${port} --strictPort --host 127.0.0.1`,
+    command: `node scripts/serve.mjs ${port}`,
     url: `http://127.0.0.1:${port}/`,
     reuseExistingServer: false,
   },

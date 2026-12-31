@@ -12,11 +12,20 @@
       "!scripts/readme-pictures-lib.mjs"
     ]
   },
-  "formatter": { "enabled": true, "lineWidth": 120 },
-  "html": { "formatter": { "enabled": false } },
+  "formatter": {
+    "enabled": true,
+    "lineWidth": 120
+  },
+  "html": {
+    "formatter": {
+      "enabled": false
+    }
+  },
   "linter": {
     "rules": {
-      "correctness": { "noUnusedImports": "error" },
+      "correctness": {
+        "noUnusedImports": "error"
+      },
       "style": {
         "noNonNullAssertion": "off",
         "noParameterAssign": "error",
@@ -29,5 +38,17 @@
         "useTemplate": "error"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["demo/index.html"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useSemanticElements": "off"
+          }
+        }
+      }
+    }
+  ]
 }

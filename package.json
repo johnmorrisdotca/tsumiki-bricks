@@ -1,31 +1,41 @@
 {
   "name": "@johnmorrisdotca/tsumiki-bricks",
   "version": "0.1.0",
-  "description": "Tsumiki Bricks 積み木: toy bricks for three.js. Houses, trees, boats and jointed animals brick by brick, any picture live in bricks, and clock digits.",
+  "description": "Tsumiki Bricks 積み木 — toy bricks for three.js: animals with joints, houses, trees and boats brick by brick, any picture live in bricks, and clock digits.",
   "keywords": [
     "bricks",
     "toy-bricks",
     "building-blocks",
     "threejs",
     "webgl",
+    "3d",
     "3d-models",
     "procedural",
+    "low-poly",
     "animals",
+    "fish",
+    "houses",
+    "boats",
+    "coral-reef",
     "clock",
     "mosaic",
+    "pixel-art",
+    "stop-motion",
     "typescript",
+    "zero-dependencies",
     "ブロック",
     "積み木",
-    "3Dモデル"
+    "おもちゃ",
+    "3Dモデル",
+    "モザイク",
+    "時計"
   ],
   "homepage": "https://johnmorrisdotca.github.io/tsumiki-bricks/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/johnmorrisdotca/tsumiki-bricks.git"
   },
-  "bugs": {
-    "url": "https://github.com/johnmorrisdotca/tsumiki-bricks/issues"
-  },
+  "bugs": "https://github.com/johnmorrisdotca/tsumiki-bricks/issues",
   "author": "John Morris",
   "license": "MIT",
   "type": "module",
@@ -58,37 +68,47 @@
   },
   "scripts": {
     "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.json",
-    "lint": "biome lint .",
+    "site": "pnpm build && node scripts/site.ts",
+    "preview": "node scripts/serve.mjs 8575",
+    "cards": "pnpm site && node scripts/cards.ts",
+    "pictures": "pnpm site && node scripts/readme-pictures.mjs",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "check:lines": "node scripts/check-max-lines.mjs",
     "typecheck": "tsc -p tsconfig.check.json && tsc -p tsconfig.tools.json",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:package": "pnpm build && node scripts/check-package.ts",
-    "test:demo": "pnpm site && playwright test",
-    "test:usage": "pnpm build && node scripts/check-usage.ts",
+    "test:usage": "pnpm site && node scripts/check-usage.ts",
+    "test:demo": "pnpm site && playwright test page",
     "test:freeze": "pnpm site && playwright test freeze",
-    "check:lines": "node scripts/check-max-lines.mjs",
-    "check:static": "pnpm lint && pnpm check:lines && pnpm typecheck && pnpm test:package",
-    "check": "pnpm check:static && pnpm test:coverage",
-    "verify": "pnpm check && pnpm test:demo",
-    "dev": "pnpm build && vite",
-    "site": "pnpm build && vite build",
+    "check:standard": "node scripts/check-standard.mjs",
+    "check:readme": "vitest run test/readme.test.ts",
+    "check:wording": "kazoku-wording",
+    "family:readme": "kazoku-family-readme",
+    "docs:check": "kazoku-docs-site check",
+    "check": "pnpm lint && pnpm check:lines && pnpm typecheck && pnpm test:package && pnpm test:usage && pnpm test:coverage && pnpm docs:check && kazoku-family-readme --check && pnpm check:wording",
     "prepublishOnly": "pnpm check"
   },
   "peerDependencies": {
     "three": ">=0.170.0"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "provenance": true
   },
   "packageManager": "pnpm@10.34.10",
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "2.6.10",
-    "@johnmorrisdotca/kazoku-ui": "^2.7.0",
+    "@johnmorrisdotca/kazoku-ui": "^2.9.0",
     "@playwright/test": "1.64.0",
     "@types/node": "^24.19.5",
     "@types/three": "0.186.0",
     "@vitest/coverage-v8": "5.1.2",
+    "esbuild": "^0.28.2",
+    "marked": "^18.4.4",
+    "pagefind": "^1.6.0",
     "three": "0.186.1",
     "typescript": "^5.9.3",
     "vite": "^8.4.6",
@@ -97,6 +117,18 @@
   "peerDependenciesMeta": {
     "three": {
       "optional": true
+    }
+  },
+  "family": {
+    "ownButtons": {
+      ".cards button": "a card in the grid of models, with its picture",
+      ".cards button[aria-pressed=\"true\"]": "the chosen card"
+    },
+    "notApplicable": {
+      "react": "a model is a three.js object: there is no element or component, and a framework calls the same code when its own component appears",
+      "vue": "a model is a three.js object: there is no element or component, and a framework calls the same code when its own component appears",
+      "svelte": "a model is a three.js object: there is no element or component, and a framework calls the same code when its own component appears",
+      "angular": "a model is a three.js object: there is no element or component, and a framework calls the same code when its own component appears"
     }
   }
 }
