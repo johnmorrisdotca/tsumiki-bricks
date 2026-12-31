@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A fish of toy bricks from a CDN</title>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+          "@johnmorrisdotca/tsumiki-bricks/three": "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/tsumiki-bricks@0/dist/three.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="bricks" width="480" height="320"></canvas>
+    <script type="module">
+      import { animal } from "@johnmorrisdotca/tsumiki-bricks/three";
+      import * as THREE from "three";
+
+      const canvas = document.getElementById("bricks");
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+      const camera = new THREE.PerspectiveCamera(30, canvas.width / canvas.height, 1, 600);
+      camera.position.set(24, 16, 40); // one unit is one stud
+      camera.lookAt(0, 0, 0);
+      const scene = new THREE.Scene();
+      const sun = new THREE.DirectionalLight("#fff3de", 3);
+      sun.position.set(2, 4, 3);
+      const fish = animal("clownfish");
+      scene.add(fish.root, sun, new THREE.HemisphereLight("#dfeeff", "#887766", 2));
+      renderer.setAnimationLoop((ms) => {
+        fish.update(ms / 1000);
+        renderer.render(scene, camera);
+      });
+    </script>
+  </body>
+</html>

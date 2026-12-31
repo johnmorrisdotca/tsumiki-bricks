@@ -1,3 +1,3 @@
 import { start } from "./bricks.js";
 
-start(document.querySelector("canvas"));
+start(document.getElementById("scene"));

@@ -1,67 +1,101 @@
-// Runs the example page against the package as npm packs it: bundled by Vite and opened in a browser, which must draw its model. `pnpm test:usage` builds first.
+// Every example in examples/, run against the package as npm packs it from this checkout. Pages are served to one headless browser from memory, so no
+// port is opened and nothing is asked of the network. `pnpm test:usage`.
 import { execFileSync } from "node:child_process";
-import { cpSync, createReadStream, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { createServer } from "node:http";
-import { fileURLToPath } from "node:url";
-import { SOFTWARE_GL_ARGS } from "@johnmorrisdotca/kazoku-ui/testing";
-import { chromium } from "@playwright/test";
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { extname, join, resolve } from "node:path";
+import { acquireBrowserLock, SOFTWARE_GL_ARGS } from "@johnmorrisdotca/kazoku-ui/testing";
+import { chromium, type Page } from "@playwright/test";
 import { build } from "vite";
 
-const at = (path: string) => fileURLToPath(new URL(`../${path}`, import.meta.url));
-const { name } = JSON.parse(readFileSync(at("package.json"), "utf8")) as { name: string };
-const installed = at(`.usage/node_modules/${name}`);
-const port = Number(process.env.PORT ?? 8577);
-rmSync(at(".usage"), { recursive: true, force: true });
-mkdirSync(installed, { recursive: true });
-const [packed] = JSON.parse(
-  execFileSync("npm", ["pack", "--json", "--ignore-scripts", "--pack-destination", at(".usage")], {
-    cwd: at(""),
-    encoding: "utf8",
-  }),
-) as { filename: string }[];
-execFileSync("tar", ["-xzf", at(`.usage/${packed.filename}`), "-C", installed, "--strip-components=1"]);
-writeFileSync(at(".usage/package.json"), '{"private":true,"type":"module"}');
-cpSync(at("examples/vite"), at(".usage/vite"), { recursive: true });
-await build({
-  configFile: false,
-  root: at(".usage/vite"),
-  base: "./",
-  logLevel: "error",
-  build: { outDir: at(".usage/out"), chunkSizeWarningLimit: 2000 },
-});
+const root = resolve(import.meta.dirname, "..");
+const usage = join(root, ".usage");
+const examples = join(usage, "examples");
+const modules = join(usage, "node_modules");
+const installed = join(modules, "@johnmorrisdotca", "tsumiki-bricks");
+const must = (ok: unknown, say: string): void => {
+  if (!ok) throw new Error(say);
+};
 
-const kinds: Record<string, string> = { html: "text/html", js: "text/javascript" };
-const server = createServer((request, response) => {
-  const file = at(`.usage/out${new URL(request.url ?? "/", "http://x").pathname.replace(/\/$/, "/index.html")}`);
-  if (!existsSync(file)) {
-    response.writeHead(404).end();
-    return;
-  }
-  response.writeHead(200, { "content-type": kinds[file.split(".").pop() ?? ""] ?? "application/octet-stream" });
-  createReadStream(file).pipe(response);
-}).listen(port, "127.0.0.1");
+// The package, packed from this checkout and unpacked beside a copy of the examples.
+rmSync(usage, { recursive: true, force: true });
+mkdirSync(installed, { recursive: true });
+execFileSync("npm", ["pack", "--ignore-scripts", "--pack-destination", usage], { cwd: root, stdio: "pipe" });
+const tarball = readdirSync(usage).find((name) => name.endsWith(".tgz")) as string;
+execFileSync("tar", ["-xzf", join(usage, tarball), "--strip-components=1", "-C", installed]);
+for (const name of ["three", "@types/three"])
+  cpSync(join(root, "node_modules", name), join(modules, name), { recursive: true, dereference: true });
+cpSync(join(root, "examples"), examples, { recursive: true });
+
+const run = execFileSync(process.execPath, [join(examples, "node", "clock.mjs"), "12:34"], { encoding: "utf8" });
+must(run.startsWith("<svg ") && run.includes("<rect "), "the node example drew nothing");
+console.log("ok   node");
+
+const flags =
+  "--noEmit --strict --target es2022 --module esnext --moduleResolution bundler --skipLibCheck --lib es2022,dom";
+execFileSync(
+  join(root, "node_modules", ".bin", "tsc"),
+  [...flags.split(" "), join(examples, "typescript", "index.ts")],
+  { cwd: usage, stdio: "inherit" },
+);
+console.log("ok   typescript");
+
+for (const name of ["vite", "three"])
+  await build({
+    configFile: false,
+    root: join(examples, name),
+    base: "./",
+    logLevel: "silent",
+    build: { outDir: join(usage, "built", name), emptyOutDir: true },
+  });
+
+const TYPES: Record<string, string> = { ".html": "text/html", ".css": "text/css", ".svg": "image/svg+xml" };
+const lock = await acquireBrowserLock();
 const browser = await chromium.launch({
   args: [...SOFTWARE_GL_ARGS],
   executablePath: process.env.CHROMIUM || undefined,
 });
-try {
-  const page = await browser.newPage({ viewport: { width: 520, height: 400 } });
-  const wrong: string[] = [];
-  page.on("pageerror", (problem) => wrong.push(problem.message));
-  page.on("response", (response) => {
-    if (response.status() >= 400 && !response.url().endsWith("favicon.ico"))
-      wrong.push(`${response.status()} ${response.url()}`);
+
+/** One example page, served from a folder, with the CDN and the demo site answered from here. */
+async function open(name: string, folder: string, ready: (page: Page) => Promise<unknown>): Promise<void> {
+  const page = await browser.newPage();
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.route("**/*", async (route) => {
+    const { host, pathname } = new URL(route.request().url());
+    let file: string;
+    if (host === "example.test") file = join(folder, pathname === "/" ? "index.html" : pathname);
+    else if (host === "cdn.jsdelivr.net")
+      file = join(modules, pathname.replace(/^\/npm\//, "").replace(/(.)@[^/]+/, "$1"));
+    else if (host === "johnmorrisdotca.github.io") file = join(root, "site", pathname.replace("/tsumiki-bricks/", ""));
+    else return route.abort();
+    try {
+      await route.fulfill({ body: readFileSync(file), contentType: TYPES[extname(file)] ?? "text/javascript" });
+    } catch {
+      await route.fulfill({ status: 404, body: "not found" });
+    }
   });
-  await page.goto(`http://127.0.0.1:${port}/`);
-  let size = 0;
-  for (let tries = 0; tries < 20 && size < 9000 && !wrong.length; tries++) {
-    await page.waitForTimeout(500);
-    size = (await page.screenshot({ path: at(".usage/vite.png") })).length;
+  await page.goto("http://example.test/");
+  try {
+    await ready(page);
+  } catch {
+    throw new Error(`the ${name} example drew nothing. ${errors.join("; ")}`);
   }
-  if (wrong.length) throw new Error(wrong.join("\n"));
-  if (size < 9000) throw new Error("The page stayed empty");
-  console.log("ok   the example page, bundled by Vite, draws its animal");
+  must(!errors.length, `the ${name} example failed: ${errors.join("; ")}`);
+  await page.close();
+  console.log(`ok   ${name}`);
+}
+
+const drawn = (page: Page) =>
+  page.waitForFunction(() => (document.querySelector("canvas")?.toDataURL().length ?? 0) > 9000);
+try {
+  await open("vite", join(usage, "built", "vite"), drawn);
+  await open("three", join(usage, "built", "three"), drawn);
+  await open("cdn", join(examples, "cdn"), drawn);
+  await open("iframe", join(examples, "iframe"), (page) =>
+    page.frameLocator("iframe").locator('#scene[data-shows="tugboat"]').waitFor({ timeout: 60_000 }),
+  );
 } finally {
   await browser.close();
-  server.close();
+  lock.release();
 }
+rmSync(usage, { recursive: true, force: true });
