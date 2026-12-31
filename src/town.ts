@@ -2,28 +2,98 @@ import { Euler, Quaternion } from "three";
 import type { Bricks } from "./build.ts";
 import type { Color } from "./colors.ts";
 
-/** Things for the land: houses, trees, lamps, boats and people. Places in studs, heights `y` in plates. Fronts look towards the glass (+z). */
+// Things for the land: houses, trees, lamps, boats and people. Places in studs, heights `y` in plates. Fronts look towards +z.
 const TAU = Math.PI * 2;
-/** One of several colours for a place, scattered without a pattern. */
+
+/**
+ * One of several colours for a place, scattered without a pattern.
+ *
+ * @param x - The place, to the right.
+ * @param z - The place, towards the viewer.
+ * @param l - The colours to choose from.
+ * @returns One of them, and always the same one for the same place.
+ * @example
+ * ```ts
+ * import { mix } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * console.log(mix(3, 4, ["green", "lime", "forest"]));
+ * ```
+ */
 export const mix = (x: number, z: number, l: Color[]) => {
   const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5;
   return l[Math.floor((n - Math.floor(n)) * l.length)];
 };
-/** A pane that is dark by day and warm at night. */
+
+/**
+ * The colour of a window pane, dark by day. Give the part a `glow` below 0 to light it at night.
+ *
+ * @example
+ * ```ts
+ * import { Bricks, PANE } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * console.log(new Bricks().free(0, 1, 0, 1, 1, 0.2, PANE, { glow: -14 }).recs[0].c);
+ * ```
+ */
 export const PANE = "#4a3a24";
+
+/**
+ * A house by its measures. Only the first four are needed.
+ *
+ * @example
+ * ```ts
+ * import { Bricks, type House, house } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const plan: House = { w: 8, d: 7, floors: 2, wall: "sky", top: "steps" };
+ * const set = new Bricks();
+ * house(set, 0, 0, 0, plan);
+ * console.log(set.recs.length);
+ * ```
+ */
 export interface House {
+  /** Width of the front, in studs. */
   w: number;
+  /** Depth, in studs. */
   d: number;
+  /** Number of floors. */
   floors: number;
+  /** The colour of the walls. */
   wall: Color;
-  roof?: Color /** gable to the front, eaves to the front, stepped gable, or flat */;
+  /** The colour of the roof; red if left out. */
+  roof?: Color;
+  /** The roof: a gable to the front, eaves to the front, a stepped gable, or flat. */
   top?: "gable" | "eaves" | "steps" | "flat";
+  /** The colour of the door. */
   door?: Color;
-  frame?: Color /** beams on the walls */;
+  /** The colour of the window frames. */
+  frame?: Color;
+  /** The colour of beams on the walls; left out, there are none. */
   beams?: Color;
+  /** Rows of bricks in a floor; 4 if left out. */
   high?: number;
+  /** Width of a window, in studs. */
   window?: number;
 }
+
+/**
+ * A house with walls in bond, a door, windows that are lit at night, and a roof. The front looks towards +z.
+ *
+ * @param b - The set to build in.
+ * @param x - Its left side, in studs.
+ * @param y - The ground, in plates.
+ * @param z - Its back, in studs.
+ * @param h - Its measures and colours.
+ * @returns The height of the roof's top, in plates.
+ * @example
+ * ```ts
+ * import { Bricks, house } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const street = new Bricks();
+ * house(street, 0, 0, 0, { w: 8, d: 7, floors: 2, wall: "sky" });
+ * house(street, 9, 0, 0, { w: 7, d: 7, floors: 3, wall: "coral", top: "steps" });
+ * street.done();
+ * console.log(street.root.children.length);
+ * ```
+ */
 export function house(b: Bricks, x: number, y: number, z: number, h: House) {
   const {
     w,
@@ -80,7 +150,7 @@ export function house(b: Bricks, x: number, y: number, z: number, h: House) {
         }
         const X = x + i + window / 2;
         const Y = y / 3 + r + 2;
-        const lit = (i * 7 + r * 5 + x * 3 + 200) % 4 ? -5 : 0;
+        const lit = (i * 7 + r * 5 + x * 3 + 200) % 4 ? -14 : 0;
         b.free(X, Y, z + d - 0.6, window, 2, 0.3, PANE, { glow: lit });
         b.free(X, Y, z + d - 0.4, 0.16, 2, 0.3, frame);
         b.free(X, Y, z + d - 0.4, window, 0.16, 0.3, frame);
@@ -120,7 +190,7 @@ export function house(b: Bricks, x: number, y: number, z: number, h: House) {
           b.put(x + s, Y + i * 4 + 4, z + d - 1, 1, 1, 1, frame, { flat: true });
       }
     }
-    if (w > 5) b.free(x + w / 2, Y / 3 + 1.4, z + d + 0.06, 1.4, 1.4, 0.3, PANE, { glow: -5 });
+    if (w > 5) b.free(x + w / 2, Y / 3 + 1.4, z + d + 0.06, 1.4, 1.4, 0.3, PANE, { glow: -14 });
   }
   for (let i = 0; i < n; i++) {
     const D = top === "steps" ? d - 1 : d + 1;
@@ -134,7 +204,7 @@ export function house(b: Bricks, x: number, y: number, z: number, h: House) {
     }
     if (top !== "steps" && w - 2 * i > 2) {
       b.put(x + i + 1, Y + i * 3, z + d - 1, w - 2 * i - 2, 3, 1, wall);
-      if (i === 1 && w > 5) b.free(x + w / 2, Y / 3 + 1.5, z + d + 0.06, 1.2, 1.2, 0.3, PANE, { glow: -5 });
+      if (i === 1 && w > 5) b.free(x + w / 2, Y / 3 + 1.5, z + d + 0.06, 1.2, 1.2, 0.3, PANE, { glow: -14 });
     }
   }
   if ((x & 1) === 0) {
@@ -143,7 +213,26 @@ export function house(b: Bricks, x: number, y: number, z: number, h: House) {
   }
   return Y + n * 3;
 }
-/** Round crown on a trunk, a fir in rings, or a palm. */
+
+/**
+ * A tree: a round crown on a trunk, a fir in rings, or a palm.
+ *
+ * @param b - The set to build in.
+ * @param x - The middle of the trunk, in studs.
+ * @param y - The ground, in plates.
+ * @param z - The middle of the trunk, in studs.
+ * @param o - `kind`, height of the trunk (`high`), radius of the crown (`r`), the two colours of the leaves (`c`, `d`) and `snow` on a fir.
+ * @example
+ * ```ts
+ * import { Bricks, tree } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const wood = new Bricks({ seed: 4 });
+ * tree(wood, 0, 0, 0);
+ * tree(wood, 9, 0, 0, { kind: "fir", high: 6, snow: true });
+ * wood.done();
+ * console.log(wood.root.children.length);
+ * ```
+ */
 export function tree(
   b: Bricks,
   x: number,
@@ -215,6 +304,26 @@ export function tree(
     { most: 2 },
   );
 }
+
+/**
+ * A street lamp that is lit at night.
+ *
+ * @param b - The set to build in.
+ * @param x - Its middle, in studs.
+ * @param y - The ground, in plates.
+ * @param z - Its middle, in studs.
+ * @param high - The height of the post, in studs.
+ * @example
+ * ```ts
+ * import { Bricks, lamp } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const street = new Bricks();
+ * lamp(street, 0, 0, 0);
+ * street.done();
+ * street.night(1);
+ * console.log(street.shared.uNight.value);
+ * ```
+ */
 export function lamp(b: Bricks, x: number, y: number, z: number, high = 5) {
   const Y = y / 3;
   b.free(x, Y + 0.3, z, 0.9, 0.6, 0.9, "black", { form: "round" });
@@ -222,7 +331,26 @@ export function lamp(b: Bricks, x: number, y: number, z: number, high = 5) {
   b.free(x, Y + high + 0.5, z, 0.95, 1, 0.95, "lemon", { form: "round", glow: -4, clear: false });
   b.free(x, Y + high + 1.2, z, 1.2, 0.5, 1.2, "black", { form: "cone" });
 }
-/** People turned from wood, as on an old shelf: a round coat that widens downwards, a ball for a head, a hat. */
+
+/**
+ * A person turned from wood, as on an old shelf: a round coat that widens downwards, a ball for a head, and a hat.
+ *
+ * @param b - The set to build in.
+ * @param x - The middle, in studs.
+ * @param y - What the person stands on, in plates.
+ * @param z - The middle, in studs.
+ * @param coat - The colour of the coat.
+ * @param hat - The colour of the hat, or null for none.
+ * @param o - `skin` colour, `size` (1 is about three studs) and the way the person looks (`face`), in radians from +z.
+ * @example
+ * ```ts
+ * import { Bricks, peg } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const set = new Bricks();
+ * peg(set, 0, 0, 0, "navy", "white", { face: Math.PI / 4 });
+ * console.log(set.recs.length);
+ * ```
+ */
 export function peg(
   b: Bricks,
   x: number,
@@ -254,7 +382,26 @@ export function peg(
     b.free(x, Y + 3.05 * s, z, 0.8 * s, 0.5 * s, 0.8 * s, hat, { form: "round" });
   }
 }
-/** A hull around the part's own origin, which lies at the waterline; the bow points to +x. */
+
+/**
+ * A hull around the set's own origin, which lies at the waterline. The bow points to +x.
+ *
+ * @param b - The set to build in.
+ * @param long - Its length, in studs.
+ * @param wide - Its width, in studs.
+ * @param c - Its colour.
+ * @param o - Colours of the `rim`, the `deck` and the `stripe`, plates below (`deep`) and above (`high`) the water, and how long the bow is (`sharp`, 0 to 1).
+ * @example
+ * ```ts
+ * import { Bricks, hull } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const sea = new Bricks();
+ * const boat = sea.part(0, 0, 0);
+ * hull(boat, 14, 6, "red", { stripe: "white" });
+ * sea.done();
+ * console.log(boat.root.children.length);
+ * ```
+ */
 export function hull(
   b: Bricks,
   long: number,
@@ -289,7 +436,29 @@ export function hull(
     { high: 1 },
   );
 }
-/** A roof that runs round a tower or a storey, falling outwards on all four sides. */
+
+/**
+ * A roof that runs round a tower or a storey, falling outwards on all four sides.
+ *
+ * @param b - The set to build in.
+ * @param x - The left side of the storey, in studs.
+ * @param y - The lower edge of the roof, in plates.
+ * @param z - The back of the storey, in studs.
+ * @param w - Width of the storey, in studs.
+ * @param d - Depth of the storey, in studs.
+ * @param c - The colour of the roof.
+ * @param steps - How many rows it has, and so how far it reaches out.
+ * @param tip - The colour of the four corners; left out, that of the roof.
+ * @example
+ * ```ts
+ * import { Bricks, skirt } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const tower = new Bricks().put(0, 0, 0, 6, 12, 6, "white");
+ * skirt(tower, 0, 9, 0, 6, 6, "slate", 2, "gold");
+ * tower.done();
+ * console.log(tower.root.children.length);
+ * ```
+ */
 export function skirt(
   b: Bricks,
   x: number,

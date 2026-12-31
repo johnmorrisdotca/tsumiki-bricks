@@ -4,21 +4,44 @@ import type { Color } from "./colors.ts";
 import type { Joints } from "./plastic.ts";
 
 type Pattern = (u: number, v: number, x: number, y: number) => Color;
-/** A fish by its measures, in studs: `u` runs from the root of the tail (0) to the nose (1), `v` from the belly (-1) to the back (1). */
+
+/**
+ * A fish by its measures, in studs.
+ * In every pattern, `u` runs from the root of the tail (0) to the nose (1), and `v` from the belly (-1) to the back (1).
+ *
+ * @example
+ * ```ts
+ * import { type FishPlan, fishShape } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const plan: FishPlan = {
+ *   long: 10,
+ *   high: 5,
+ *   wide: 2,
+ *   paint: (u) => (u > 0.4 && u < 0.6 ? "white" : "coral"),
+ *   tail: { kind: "fan", long: 3, high: 4, color: "coral" },
+ *   eye: { at: [0.85, 0.2], r: 0.4 },
+ * };
+ * console.log(fishShape(plan).long);
+ * ```
+ */
 export interface FishPlan {
+  /** Length of the body without the tail. */
   long: number;
+  /** Height at the highest place. */
   high: number;
-  wide: number /** how blunt the head is, .4 to 1.4 */;
-  nose?: number /** thickness at the root of the tail, as a part of the height */;
-  stalk?: number /** where the fish is highest, 0 to 1 */;
+  /** Width at the widest place. */
+  wide: number;
+  /** How blunt the head is, 0.4 to 1.4. */
+  nose?: number;
+  /** Thickness at the root of the tail, as a part of the height. */
+  stalk?: number;
+  /** Where the fish is highest, 0 to 1. */
   hump?: number;
+  /** The colour of the body at each place. */
   paint: Pattern;
-  tail: {
-    kind: "fork" | "fan" | "shark" | "long";
-    long: number;
-    high: number;
-    color: Color | Pattern;
-  } /** fins on the back and below: from, to (as u), height, lean, colour */;
+  /** The tail fin. */
+  tail: { kind: "fork" | "fan" | "shark" | "long"; long: number; high: number; color: Color | Pattern };
+  /** Fins on the back (`top`) and below, from and to (`at`, as `u`), with their height and lean. */
   fins?: {
     top?: boolean;
     at: [number, number];
@@ -27,17 +50,45 @@ export interface FishPlan {
     color: Color | Pattern;
     spiky?: boolean;
   }[];
+  /** The pair of fins behind the head. */
   pec?: { at: number; low?: number; long: number; wide: number; color: Color; angle?: number };
+  /** The eyes: their place as `u` and `v`, their radius and the colour of the iris. */
   eye?: { at: [number, number]; r: number; iris?: Color };
+  /** The colour of the mouth; left out, there is none. */
   mouth?: Color;
+  /** Where it bends, as `u`, from the head to the tail. */
   joints?: number[];
+  /** How far the joints turn. */
   amp?: number;
+  /** How the fins beat; see `Joints`. */
   flap?: Joints["flap"];
+  /** Beats up and down instead of from side to side. */
   up?: boolean;
+  /** Adds bricks of your own. `x` and `half` give the place along the fish and half its height at a `u`. */
   more?(b: Beast, p: { x(u: number): number; half(u: number): number }): void;
 }
 const tint = (c: Color | Pattern, u: number, v: number, x: number, y: number) =>
   typeof c === "function" ? c(u, v, x, y) : c;
+
+/**
+ * A fish from its measures, as one shape with joints.
+ *
+ * @param f - The measures, patterns and fins.
+ * @returns A new shape. Its geometry is yours to dispose of.
+ * @example
+ * ```ts
+ * import { fishShape } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const { geometry } = fishShape({
+ *   long: 8,
+ *   high: 4,
+ *   wide: 2,
+ *   paint: () => "sky",
+ *   tail: { kind: "fork", long: 3, high: 4, color: "navy" },
+ * });
+ * console.log(geometry.getAttribute("position").count);
+ * ```
+ */
 export function fishShape(f: FishPlan): Shape {
   const b = new Beast();
   const T = f.tail;

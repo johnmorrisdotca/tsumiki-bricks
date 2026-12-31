@@ -13,62 +13,163 @@ import { type Live, live, setPlastic } from "./plastic.ts";
 import { random } from "./random.ts";
 import { type Form, form, KNOB } from "./shapes.ts";
 
+/**
+ * The basic forms of a part: a brick, a cylinder, a cone, a roof brick, or a ball.
+ *
+ * @example
+ * ```ts
+ * import { type Body, Bricks } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const forms: Body[] = ["box", "round", "cone", "slope", "ball"];
+ * const set = new Bricks();
+ * for (const [i, form] of forms.entries()) set.put(i * 3, 0, 0, 2, 3, 2, "red", { form });
+ * console.log(set.recs.length);
+ * ```
+ */
 export type Body = "box" | "round" | "cone" | "slope" | "ball";
-export interface Part {
-  form?: Body /** without knobs on top */;
-  flat?: boolean /** see-through */;
-  clear?: boolean /** gives light: always (1), or only at night (-1) */;
-  glow?: number /** turned about the upright, in quarters for grid parts */;
-  turn?: number;
-  /** any other turn */ q?: Quaternion /** how far it sways, in studs; below 0 it rises instead, that many studs a second, and WAVE makes it part of the water's surface */;
-  sway?: number /** when it is put on, 0 to 1; left out, from the bottom to the top */;
-  born?: number /** draws no shadow */;
-  faint?: boolean;
-}
-export const WAVE = 99;
-/** One brick: its middle and size, all in studs. */
-export interface Rec extends Part {
-  x: number;
-  y: number;
-  z: number;
-  w: number;
-  h: number;
-  d: number;
-  c: string;
-}
-/** A plate is a third of a stud high. Heights on the grid count in plates. */
-export const PLATE = 1 / 3;
-const key = (x: number, y: number, z: number) => x + 2048 + 4096 * (z + 2048 + 4096 * (y + 1024));
 
-export interface Finish {
-  /** where the camera stands, in studs from this set's origin. Bricks farther away are drawn more simply; left out, all are drawn in full */ eye?: readonly [
-    number,
-    number,
-    number,
-  ];
-  /** how near the knobs are drawn in full, in studs */ near?: number;
-  /** how high a brick falls from when it is put on, in studs */ drop?: number;
-  /** the part of the building time in which these bricks are put on, 0 to 1 */ from?: number;
-  to?: number;
-  /** when a brick is put on, 0 to 1; left out, from the bottom to the top */ order?: (r: Rec) => number;
-  /** where rising parts begin and how far they go, in studs; below 0 they fall */ rise?: readonly [number, number];
+/**
+ * What a part can be besides its place, its size and its colour. All of it can be left out.
+ *
+ * @example
+ * ```ts
+ * import { Bricks, type Part } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const lamp: Part = { form: "round", glow: -4 }; // lit only at night
+ * console.log(new Bricks().put(0, 0, 0, 1, 3, 1, "lemon", lamp).recs[0].glow);
+ * ```
+ */
+export interface Part {
+  /** Its basic form; a brick if left out. */
+  form?: Body;
+  /** Without knobs on top. */
+  flat?: boolean;
+  /** See-through. */
+  clear?: boolean;
+  /** How much light it gives. Above 0 it always shines, below 0 only at night. */
+  glow?: number;
+  /** How far it is turned about the upright, in quarters for parts on the grid. */
+  turn?: number;
+  /** Any other turn. */
+  q?: Quaternion;
+  /** How far it sways, in studs. Below 0 it rises instead, that many studs in a second, and `WAVE` makes it part of the water's surface. */
+  sway?: number;
+  /** When it is put on, 0 to 1; left out, from the bottom to the top. */
+  born?: number;
+  /** Casts no shadow. */
+  faint?: boolean;
 }
 
 /**
- * Collects bricks on a grid and makes them into a few draw calls. One unit is one stud, so scale `root` to the size you need.
- * Call `done()` once all bricks are in, and `update(seconds)` for each frame if something is to move.
+ * The `sway` of a part that belongs to the water's surface: it rises and falls by whole steps of a plate.
+ *
+ * @example
+ * ```ts
+ * import { Bricks, WAVE } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const pond = new Bricks().free(0, 0, 0, 4, 1 / 3, 4, "aqua", { clear: true, sway: WAVE });
+ * console.log(pond.recs[0].sway === WAVE);
+ * ```
+ */
+export const WAVE = 99;
+
+/**
+ * One brick as `Bricks` keeps it: its middle and its size, all in studs.
+ *
+ * @example
+ * ```ts
+ * import { Bricks, type Rec } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const [brick]: Rec[] = new Bricks().put(0, 0, 0, 4, 3, 2, "red").recs;
+ * console.log(brick.x, brick.y, brick.z, brick.c);
+ * ```
+ */
+export interface Rec extends Part {
+  /** The middle, to the right. */
+  x: number;
+  /** The middle, upwards. */
+  y: number;
+  /** The middle, towards the viewer. */
+  z: number;
+  /** Width along x. */
+  w: number;
+  /** Height. */
+  h: number;
+  /** Depth along z. */
+  d: number;
+  /** Its hex colour. */
+  c: string;
+}
+
+/**
+ * The height of a plate in studs, a third of a brick. Heights on the grid count in plates.
+ *
+ * @example
+ * ```ts
+ * import { PLATE } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * console.log(3 * PLATE); // a brick is as tall as it is wide
+ * ```
+ */
+export const PLATE = 1 / 3;
+const key = (x: number, y: number, z: number) => x + 2048 + 4096 * (z + 2048 + 4096 * (y + 1024));
+
+/**
+ * How `done()` makes the meshes. All of it can be left out.
+ *
+ * @example
+ * ```ts
+ * import { Bricks, type Finish } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const o: Finish = { eye: [0, 20, 60], near: 30, drop: 8 };
+ * console.log(new Bricks().put(0, 0, 0, 4, 3, 2, "red").done(o).children.length);
+ * ```
+ */
+export interface Finish {
+  /** Where the camera stands, in studs from this set's origin. Bricks farther away are drawn more simply; left out, all are drawn in full. */
+  eye?: readonly [number, number, number];
+  /** How near the knobs are drawn in full, in studs; 30 if left out. */
+  near?: number;
+  /** How high a brick falls from when it is put on, in studs. */
+  drop?: number;
+  /** When in the building time the first of these bricks is put on, 0 to 1. */
+  from?: number;
+  /** When in the building time the last of them is put on, 0 to 1. */
+  to?: number;
+  /** When a brick is put on, 0 to 1; left out, from the bottom to the top. */
+  order?: (r: Rec) => number;
+  /** Where rising parts begin and how far they go, in studs; below 0 they fall. */
+  rise?: readonly [number, number];
+}
+
+/**
+ * Collects bricks on a grid and makes them into a few draw calls.
+ * One unit is one stud, so scale `root` to the size you need. Call `done()` once all bricks are in, and `update(seconds)` for each frame if something is to move.
+ *
+ * @param o - `seed`: the same number gives the same bricks. `shared` and `random` join it to another set.
+ * @example
+ * ```ts
+ * import { Bricks } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const wall = new Bricks({ seed: 3 });
+ * wall.wall(-8, 0, 0, 16, 5, (i) => (i > 5 && i < 10 ? null : "red")); // null leaves a hole
+ * wall.done();
+ * console.log(wall.root.children.length);
+ * ```
  */
 export class Bricks {
+  /** What to put into the scene. */
   readonly root = new Group();
+  /** The bricks so far; `done` empties it. */
   readonly recs: Rec[] = [];
-  /** what these bricks and their parts share: the time, the building up and the night */ readonly shared: Live;
+  /** What these bricks and their parts share: the time, the building up and the night. */
+  readonly shared: Live;
+  /** The random numbers that this set uses. */
   readonly random: () => number;
   private readonly full = new Set<number>();
   private readonly parts: Bricks[] = [];
   private knobs = true;
-  constructor(
-    o: { /** the same seed gives the same bricks */ seed?: number; shared?: Live; random?: () => number } = {},
-  ) {
+  constructor(o: { seed?: number; shared?: Live; random?: () => number } = {}) {
     this.shared = o.shared ?? live();
     this.random = o.random ?? random(o.seed);
   }
@@ -114,6 +215,7 @@ export class Bricks {
     this.recs.push({ x, y, z, w, h, d, c: hexOf(c), flat: true, ...o });
     return this;
   }
+  /** Whether a brick stands at a place on the grid. */
   taken(x: number, y: number, z: number) {
     return this.full.has(key(x, y, z));
   }

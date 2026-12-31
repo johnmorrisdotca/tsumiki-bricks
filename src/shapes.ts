@@ -1,9 +1,19 @@
 import { BoxGeometry, BufferGeometry, Float32BufferAttribute, SphereGeometry, Vector3 } from "three";
 
+// Our own measure: a brick is as tall as it is wide, a plate is a third of that, and the knob on top is low, broad and dished.
+// All parts are one unit in size and are stretched to fit; `aIn` says which way a corner moves inwards for the rounded edge,
+// so that edge is equally wide on every part.
+
 /**
- * The parts everything is made of. Our own measure: a brick is as tall as it is wide, a plate is a third of that,
- * and the knob on top is low, broad and dished. All parts are one unit in size and are stretched to fit;
- * `aIn` says which way a corner moves inwards for the rounded edge, so that edge is equally wide on every part.
+ * The parts everything is made of. Those that end in `far` or `tiny` are plainer ones for a distance.
+ *
+ * @example
+ * ```ts
+ * import { type Form, form } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const forms: Form[] = ["box", "boxfar"];
+ * for (const one of forms) console.log(one, form(one).getAttribute("position").count);
+ * ```
  */
 export type Form =
   | "box"
@@ -12,13 +22,35 @@ export type Form =
   | "slope"
   | "ball"
   | "knob"
-  | /** plainer ones for further away */ "knobfar"
+  | "knobfar"
   | "knobtiny"
   | "boxfar"
   | "roundfar"
   | "ballfar";
-export const KNOB = { r: 0.31, h: 0.19 },
-  EDGE = 0.045;
+
+/**
+ * The knob on a brick: its radius and its height, in studs.
+ *
+ * @example
+ * ```ts
+ * import { KNOB } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * console.log(KNOB.r, KNOB.h);
+ * ```
+ */
+export const KNOB = { r: 0.31, h: 0.19 };
+
+/**
+ * How wide the rounded edge of a part is, in studs.
+ *
+ * @example
+ * ```ts
+ * import { EDGE } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * console.log(EDGE);
+ * ```
+ */
+export const EDGE = 0.045;
 
 type V = [number, number, number];
 class Maker {
@@ -211,7 +243,20 @@ const make: Record<Form, () => BufferGeometry> = {
       false,
     ),
 };
-/** A copy for a new mesh; the shape itself is made once. */
+
+/**
+ * The geometry of a part, one unit in size.
+ *
+ * @param f - Which part.
+ * @returns The geometry. It is made once and shared, so clone it before you change it.
+ * @example
+ * ```ts
+ * import { form } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const knob = form("knob").clone();
+ * console.log(knob.getAttribute("aIn").itemSize);
+ * ```
+ */
 export function form(f: Form) {
   const shape = had.get(f) ?? make[f]();
   had.set(f, shape);

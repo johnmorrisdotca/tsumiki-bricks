@@ -12,23 +12,70 @@ type Whole = Exclude<AnimalId, "dragon">;
 const PLANS = { ...SEA_FISH, ...RIVER_FISH };
 const SHAPES: Record<Exclude<Whole, keyof typeof PLANS>, () => Shape> = { ...CREATURES, ...BEASTS };
 
-/** The bricks of an animal as one shape with joints, for an engine that draws and moves them its own way. A dragon has none: it is made of many. */
+/**
+ * The bricks of an animal as one shape with joints, for an engine that draws and moves them its own way.
+ *
+ * @param id - Any animal except `dragon`, which is made of many shapes.
+ * @returns A new shape. Its geometry is yours to dispose of.
+ * @example
+ * ```ts
+ * import { animalShape } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const { geometry, long } = animalShape("clownfish");
+ * console.log(geometry.getAttribute("position").count, long);
+ * ```
+ */
 export const animalShape = (id: Whole): Shape =>
   id in PLANS ? fishShape(PLANS[id as keyof typeof PLANS]) : SHAPES[id as keyof typeof SHAPES]();
 
+/**
+ * How an animal moves at a moment. All of it can be left out.
+ *
+ * @example
+ * ```ts
+ * import { animal, type Swim } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const calm: Swim = { beat: 0.5, effort: 0.3, bend: 0.2 };
+ * animal("manta").update(1.5, calm);
+ * console.log(calm);
+ * ```
+ */
 export interface Swim {
-  /** beats in a second */ beat?: number;
-  /** how hard it swims, 0 to 1 */ effort?: number;
-  /** how far the body bends to a side, -1 to 1 */ bend?: number;
-  /** how far the fins are spread, -1 to 1 */ spread?: number;
+  /** Beats of the tail in a second. */
+  beat?: number;
+  /** How hard it swims, 0 to 1. */
+  effort?: number;
+  /** How far the body bends to a side, -1 to 1. */
+  bend?: number;
+  /** How far the fins are spread, -1 to 1. */
+  spread?: number;
 }
+
+/**
+ * An animal that is ready to put into a scene.
+ *
+ * @example
+ * ```ts
+ * import { type AnimalModel, animal } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const turtle: AnimalModel = animal("sea-turtle");
+ * turtle.root.position.set(0, 10, 0);
+ * console.log(turtle.id, turtle.long);
+ * ```
+ */
 export interface AnimalModel {
+  /** Which animal it is. */
   id: AnimalId;
-  /** The animal: its middle at 0, its head towards +x. One unit is one stud. */ root: Group;
-  /** its length in studs */ long: number;
-  /** what its bricks share: `uSnap` 1 moves the joints in small steps, as in a stop-motion film */ shared: Live;
-  /** Puts it in the pose of that second. */ update(seconds: number, swim?: Swim): void;
-  /** Takes it away and frees what it holds. */ dispose(): void;
+  /** The animal: its middle at 0, its head towards +x. One unit is one stud. */
+  root: Group;
+  /** Its length in studs. */
+  long: number;
+  /** What its bricks share: with `uSnap` at 1 the joints move in small steps, as in a stop-motion film. */
+  shared: Live;
+  /** Puts it in the pose of that second. */
+  update(seconds: number, swim?: Swim): void;
+  /** Takes it out of the scene and frees what it holds. */
+  dispose(): void;
 }
 
 interface Piece {
@@ -103,7 +150,21 @@ function dragon(shared: Live): AnimalModel {
   };
 }
 
-/** An animal of bricks with joints that turn. Give several the same `shared` and one switch serves them all. */
+/**
+ * An animal of bricks with joints that turn.
+ *
+ * @param id - Which animal; `ANIMALS` lists them.
+ * @param o - `shared` from `live()`: give several animals the same one, and one switch serves them all.
+ * @returns The animal. Put its `root` into your scene.
+ * @example
+ * ```ts
+ * import { animal } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const fish = animal("clownfish");
+ * fish.update(0.5, { beat: 1.2 }); // call it for each frame, with the time in seconds
+ * console.log(fish.long);
+ * ```
+ */
 export function animal(id: AnimalId, o: { shared?: Live } = {}): AnimalModel {
   const shared = o.shared ?? live();
   if (id === "dragon") return dragon(shared);

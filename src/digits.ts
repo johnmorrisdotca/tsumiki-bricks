@@ -13,24 +13,56 @@ import { GLYPH, type Glyph, type GlyphBrick, glyph } from "./glyphs.ts";
 import { type Live, live, setPlastic } from "./plastic.ts";
 import { type Form, form, KNOB } from "./shapes.ts";
 
+/**
+ * How the digits look and change. All of it can be left out.
+ *
+ * @example
+ * ```ts
+ * import { type DigitsOptions, digits } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const o: DigitsOptions = { color: "gold", plate: "black", change: 1.5 };
+ * console.log(digits("10:45", o).wide);
+ * ```
+ */
 export interface DigitsOptions {
-  /** the colour of the digits */ color?: Paint;
-  /** the plate behind them */ plate?: Paint;
-  /** how much they shine by themselves, 0 to 1 */ glow?: number;
-  /** seconds that a change takes, 0 for at once */ change?: number;
+  /** The colour of the digits; white if left out. */
+  color?: Paint;
+  /** The colour of the plate behind them; navy if left out. */
+  plate?: Paint;
+  /** How much they shine by themselves, 0 to 1. */
+  glow?: number;
+  /** Seconds that a change takes, 0 for at once. */
+  change?: number;
 }
+
+/**
+ * A text of digits that is ready to put into a scene.
+ *
+ * @example
+ * ```ts
+ * import { type Digits, digits } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const score: Digits = digits("3-2");
+ * score.setColor("lime");
+ * console.log(score.wide);
+ * ```
+ */
 export interface Digits {
-  /** The digits: the middle at 0, facing +z. One unit is one stud, a digit is 12 studs high. */ root: Group;
-  /** studs from side to side for the text on show */ readonly wide: number;
-  /** `uSnap` 1 changes digits in small steps, as in a stop-motion film */ shared: Live;
-  /** Shows a text of digits, colons, minus signs and spaces. Every digit keeps a place of the same width, so nothing moves when one changes. */ set(
-    text: string,
-  ): void;
-  /** Moves the time on. Gives back true while a change is under way, so a page can stop drawing afterwards. */ update(
-    seconds: number,
-  ): boolean;
+  /** The digits: the middle at 0, facing +z. One unit is one stud, and a digit is 12 studs high. */
+  root: Group;
+  /** Studs from side to side for the text on show. */
+  readonly wide: number;
+  /** What the bricks share: with `uSnap` at 1 the digits change in small steps, as in a stop-motion film. */
+  shared: Live;
+  /** Shows a text of digits, colons, minus signs and spaces. Every digit keeps a place of the same width, so nothing moves when one changes. */
+  set(text: string): void;
+  /** Moves the time on. Gives back true while a change is under way, so a page can stop drawing afterwards. */
+  update(seconds: number): boolean;
+  /** Changes the colour of the digits. */
   setColor(color: Paint): void;
+  /** Changes how much the digits shine by themselves, 0 to 1. */
   setGlow(glow: number): void;
+  /** Takes the digits out of the scene and frees what they hold. */
   dispose(): void;
 }
 
@@ -85,7 +117,22 @@ class Pool {
   }
 }
 
-/** A text of digits, built of bricks on a dark plate so that it stands out before anything. In a change, bricks that both digits share stay; the others are taken off one by one, and the new ones pressed on. */
+/**
+ * A text of digits, built of bricks on a dark plate so that it stands out before anything.
+ * In a change, bricks that both digits share stay. The others are taken off one by one, and the new ones pressed on.
+ *
+ * @param text - Digits, colons, minus signs and spaces.
+ * @param o - Colours, light and the time a change takes.
+ * @returns The digits. Put their `root` into your scene.
+ * @example
+ * ```ts
+ * import { digits } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const clock = digits("10:45", { color: "gold" });
+ * clock.set("10:46");
+ * console.log(clock.update(0)); // true while the change is under way
+ * ```
+ */
 export function digits(text: string, o: DigitsOptions = {}): Digits {
   const shared = live();
   const root = new Group();

@@ -10,13 +10,42 @@ import {
 } from "three";
 import { EDGE } from "./shapes.ts";
 
-/** What a set of bricks shares. The caller moves the time on; nothing here reads a clock. */
+/**
+ * What a set of bricks shares. The caller moves the time on; nothing here reads a clock.
+ *
+ * @example
+ * ```ts
+ * import { type Live, live } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const shared: Live = live();
+ * shared.uNight.value = 1; // windows and lamps are lit
+ * console.log(shared.uNight.value);
+ * ```
+ */
 export interface Live {
-  /** seconds */ uTime: IUniform<number>;
-  /** seconds that the bricks take to be put on, 0 for ready at once */ uBuild: IUniform<number>;
-  /** 1 when joints move in small steps, as in a stop-motion film */ uSnap: IUniform<number>;
-  /** 0 by day to 1 at night, for windows and lamps */ uNight: IUniform<number>;
+  /** The time in seconds. */
+  uTime: IUniform<number>;
+  /** Seconds that the bricks take to be put on, 0 for ready at once. */
+  uBuild: IUniform<number>;
+  /** 1 when joints move in small steps, as in a stop-motion film. */
+  uSnap: IUniform<number>;
+  /** 0 by day to 1 at night, for windows and lamps. */
+  uNight: IUniform<number>;
 }
+
+/**
+ * A new set of shared values: time 0, ready built, by day, joints in small steps.
+ *
+ * @returns Values to give to `Bricks`, `animal`, `setPlastic` or `jointPlastic`.
+ * @example
+ * ```ts
+ * import { animal, live } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const shared = live();
+ * shared.uSnap.value = 0; // smooth joints for both
+ * console.log(animal("koi", { shared }).long, animal("koi-gold", { shared }).long);
+ * ```
+ */
 export const live = (): Live => ({
   uTime: { value: 0 },
   uBuild: { value: 0 },
@@ -48,9 +77,22 @@ const GLOW = /* glsl */ `{
   totalEmissiveRadiance += vec3(1., .92, .8)*lamp*F*(1.2 - tScr*.5)*.8*(1. - .85*uNight) + diffuseColor.rgb*shine;
   if(uClear > .5) diffuseColor.a = clamp(diffuseColor.a + F*.6 + lamp*F*2. + shine*.3, 0., 1.); }`;
 
+/**
+ * The two materials of a mesh of bricks.
+ *
+ * @example
+ * ```ts
+ * import { live, type Stuff, setPlastic } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const plastic: Stuff = setPlastic(live(), false);
+ * console.log(plastic.material.type, plastic.depth.type);
+ * ```
+ */
 export interface Stuff {
+  /** The plastic itself. */
   material: MeshStandardMaterial;
-  /** for the shadows, which must move as the bricks do */ depth: Material;
+  /** For the shadows, which must move as the bricks do: a mesh's `customDepthMaterial`. */
+  depth: Material;
 }
 interface Added {
   key: string;
@@ -117,7 +159,22 @@ const surface = (clear: boolean, jointed = false) =>
     opacity: clear ? 0.45 : 1,
   });
 
-/** `drop`: how high a brick falls from when it is put on. `rise`: where rising parts begin, and how far they go. */
+/**
+ * The plastic of parts that stand still or sway, drawn as instances. `Bricks` uses it for you.
+ *
+ * @param shared - The values from `live()`.
+ * @param clear - True for see-through plastic.
+ * @param drop - How high a brick falls from when it is put on, in studs.
+ * @param rise - Where rising parts begin, and how far they go.
+ * @returns The materials for the mesh and for its shadow.
+ * @example
+ * ```ts
+ * import { live, setPlastic } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const { material } = setPlastic(live(), true);
+ * console.log(material.transparent);
+ * ```
+ */
 export function setPlastic(shared: Live, clear: boolean, drop = 6, rise: readonly [number, number] = [0, 1]): Stuff {
   const uniforms = {
     ...shared,
@@ -144,18 +201,51 @@ void jointed(inout vec3 p, inout vec3 n){
   if(aSeg.y != 0.){ float a = aSeg.y*(uFlap.x + uFlap.y*sin(ph*uFlap.z + uFlap.w*p.x) + uSwim.w*.4), c = cos(a), s = sin(a); vec2 o = aSeg.zw, d = p.yz - o; p.yz = o + vec2(c*d.x + s*d.y, c*d.y - s*d.x); n.yz = vec2(c*n.y + s*n.z, c*n.z - s*n.y); }
   for(int i = 4; i >= 0; i--){ float j = float(i) + 1.; if(j > uJoints || aSeg.x < j) continue; float a = uAmp*(.55 + min(uSwim.y, .8))*(.6 + .4*j/uJoints)*sin(ph - j*.75) + uSwim.z*1.1/uJoints, c = cos(a), s = sin(a), x = p.x - uJ[i];
     if(uUp < .5){ p.x = uJ[i] + c*x + s*p.z; p.z = c*p.z - s*x; n = vec3(c*n.x + s*n.z, n.y, c*n.z - s*n.x); } else { p.x = uJ[i] + c*x + s*p.y; p.y = c*p.y - s*x; n = vec3(c*n.x + s*n.y, c*n.y - s*n.x, n.z); } } }`;
+
+/**
+ * Where an animal bends, and how its fins beat.
+ *
+ * @example
+ * ```ts
+ * import { animalShape, type Joints } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const joints: Joints = animalShape("manta").joints;
+ * console.log(joints.at.length, joints.flap);
+ * ```
+ */
 export interface Joints {
-  /** where the joints are, from the head to the tail, in studs */ at: number[];
-  /** how far they turn */ amp?: number;
-  /** beats up and down, not from side to side */ up?: boolean;
-  /** resting angle of the fins, how far they beat, how many times for each beat of the tail, and how the beat runs along the body */ flap?: readonly [
-    number,
-    number,
-    number,
-    number,
-  ];
+  /** Where the joints are, from the head to the tail, in studs. */
+  at: number[];
+  /** How far they turn. */
+  amp?: number;
+  /** Beats up and down, not from side to side. */
+  up?: boolean;
+  /** Resting angle of the fins, how far they beat, how many times for each beat of the tail, and how the beat runs along the body. */
+  flap?: readonly [number, number, number, number];
 }
-/** `long` is the animal's length in studs. */
+
+/**
+ * The plastic of an animal, whose joints turn like hinges so that every brick stays stiff. `animal` uses it for you.
+ *
+ * @param shared - The values from `live()`.
+ * @param joints - The joints of the shape.
+ * @param long - The animal's length in studs.
+ * @param swim - The beat in radians, how hard it swims, how far it bends to a side, and how far its fins are spread.
+ * @param clear - True for see-through plastic.
+ * @returns The materials for the mesh and for its shadow.
+ * @example
+ * ```ts
+ * import { animalShape, jointPlastic, live } from "@johnmorrisdotca/tsumiki-bricks/three";
+ * import { Mesh, Vector4 } from "three";
+ *
+ * const { geometry, joints, long } = animalShape("trout");
+ * const swim = { value: new Vector4(0, 0.5, 0, 0) }; // the beat, the effort, the bend, the spread of the fins
+ * const { material, depth } = jointPlastic(live(), joints, long, swim);
+ * const trout = new Mesh(geometry, material);
+ * trout.customDepthMaterial = depth;
+ * console.log(trout.isMesh);
+ * ```
+ */
 export function jointPlastic(
   shared: Live,
   joints: Joints,

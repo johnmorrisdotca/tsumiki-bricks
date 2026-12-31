@@ -1,9 +1,35 @@
-/** What there is to choose from, as plain data without three.js. */
+/**
+ * The four groups of animals: fish of the sea, fish of rivers and ponds, sharks, and all others.
+ *
+ * @example
+ * ```ts
+ * import { ANIMALS, type AnimalKind } from "@johnmorrisdotca/tsumiki-bricks";
+ *
+ * const kind: AnimalKind = "shark";
+ * console.log(ANIMALS.filter((one) => one.kind === kind).map((one) => one.name));
+ * ```
+ */
 export type AnimalKind = "sea" | "river" | "shark" | "other";
+
+/**
+ * What the catalogue knows about an animal.
+ *
+ * @example
+ * ```ts
+ * import { ANIMALS, type AnimalFacts } from "@johnmorrisdotca/tsumiki-bricks";
+ *
+ * const first: AnimalFacts = ANIMALS[0];
+ * console.log(first.id, first.name, first.nameJa);
+ * ```
+ */
 export interface AnimalFacts {
+  /** What `animal()` and `animalShape()` take. */
   id: AnimalId;
+  /** Its name in English. */
   name: string;
+  /** Its name in Japanese. */
   nameJa: string;
+  /** The group it belongs to. */
   kind: AnimalKind;
 }
 const LIST = [
@@ -45,16 +71,90 @@ const LIST = [
   ["whale", "Whale", "クジラ", "other"],
   ["dragon", "Dragon", "龍", "other"],
 ] as const;
+
+/**
+ * The id of an animal, such as `clownfish` or `sea-turtle`.
+ *
+ * @example
+ * ```ts
+ * import { type AnimalId } from "@johnmorrisdotca/tsumiki-bricks";
+ *
+ * const id: AnimalId = "sea-turtle";
+ * console.log(id);
+ * ```
+ */
 export type AnimalId = (typeof LIST)[number][0];
+
+/**
+ * Every animal, in the order of its group.
+ *
+ * @example
+ * ```ts
+ * import { ANIMALS } from "@johnmorrisdotca/tsumiki-bricks";
+ *
+ * for (const one of ANIMALS) console.log(one.id, one.name, one.nameJa);
+ * ```
+ */
 export const ANIMALS: readonly AnimalFacts[] = LIST.map(([id, name, nameJa, kind]) => ({ id, name, nameJa, kind }));
+
+/**
+ * The ids of all animals, in the order of `ANIMALS`.
+ *
+ * @example
+ * ```ts
+ * import { ANIMAL_IDS } from "@johnmorrisdotca/tsumiki-bricks";
+ *
+ * console.log(ANIMAL_IDS.length, ANIMAL_IDS[0]);
+ * ```
+ */
 export const ANIMAL_IDS: readonly AnimalId[] = LIST.map(([id]) => id);
+
+/**
+ * Whether a text is the id of an animal, for text that comes from an address or a form.
+ *
+ * @param id - The text to look up.
+ * @returns True for a known animal, and TypeScript then takes the text as an `AnimalId`.
+ * @example
+ * ```ts
+ * import { isAnimalId } from "@johnmorrisdotca/tsumiki-bricks";
+ *
+ * console.log(isAnimalId("manta"), isAnimalId("tugboat"));
+ * ```
+ */
 export const isAnimalId = (id: string): id is AnimalId => (ANIMAL_IDS as readonly string[]).includes(id);
 
+/**
+ * The four groups of things: houses, trees, boats, and pieces of reef.
+ *
+ * @example
+ * ```ts
+ * import { THINGS, type ThingKind } from "@johnmorrisdotca/tsumiki-bricks";
+ *
+ * const kind: ThingKind = "boat";
+ * console.log(THINGS.filter((one) => one.kind === kind).map((one) => one.name));
+ * ```
+ */
 export type ThingKind = "house" | "tree" | "boat" | "reef";
+
+/**
+ * What the catalogue knows about a thing.
+ *
+ * @example
+ * ```ts
+ * import { THINGS, type ThingFacts } from "@johnmorrisdotca/tsumiki-bricks";
+ *
+ * const first: ThingFacts = THINGS[0];
+ * console.log(first.id, first.name, first.nameJa);
+ * ```
+ */
 export interface ThingFacts {
+  /** What `thing()` takes. */
   id: ThingId;
+  /** Its name in English. */
   name: string;
+  /** Its name in Japanese. */
   nameJa: string;
+  /** The group it belongs to. */
   kind: ThingKind;
 }
 const THINGS_LIST = [
@@ -74,12 +174,59 @@ const THINGS_LIST = [
   ["reef", "Coral reef", "サンゴ礁", "reef"],
   ["kelp", "Kelp", "ケルプの森", "reef"],
 ] as const;
+
+/**
+ * The id of a thing, such as `town-house` or `tugboat`.
+ *
+ * @example
+ * ```ts
+ * import { type ThingId } from "@johnmorrisdotca/tsumiki-bricks";
+ *
+ * const id: ThingId = "tugboat";
+ * console.log(id);
+ * ```
+ */
 export type ThingId = (typeof THINGS_LIST)[number][0];
+
+/**
+ * Every house, tree, boat and piece of reef, in the order of its group.
+ *
+ * @example
+ * ```ts
+ * import { THINGS } from "@johnmorrisdotca/tsumiki-bricks";
+ *
+ * for (const one of THINGS) console.log(one.id, one.name, one.nameJa);
+ * ```
+ */
 export const THINGS: readonly ThingFacts[] = THINGS_LIST.map(([id, name, nameJa, kind]) => ({
   id,
   name,
   nameJa,
   kind,
 }));
+
+/**
+ * The ids of all things, in the order of `THINGS`.
+ *
+ * @example
+ * ```ts
+ * import { THING_IDS } from "@johnmorrisdotca/tsumiki-bricks";
+ *
+ * console.log(THING_IDS.length, THING_IDS[0]);
+ * ```
+ */
 export const THING_IDS: readonly ThingId[] = THINGS_LIST.map(([id]) => id);
+
+/**
+ * Whether a text is the id of a thing, for text that comes from an address or a form.
+ *
+ * @param id - The text to look up.
+ * @returns True for a known thing, and TypeScript then takes the text as a `ThingId`.
+ * @example
+ * ```ts
+ * import { isThingId } from "@johnmorrisdotca/tsumiki-bricks";
+ *
+ * console.log(isThingId("tugboat"), isThingId("manta"));
+ * ```
+ */
 export const isThingId = (id: string): id is ThingId => (THING_IDS as readonly string[]).includes(id);

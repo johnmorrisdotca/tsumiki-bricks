@@ -56,20 +56,71 @@ const OWN: Record<string, string[]> = {
   ],
   ":": ["..", "..", "##", "##", "..", "..", "..", "..", "##", "##", "..", ".."],
 };
+
+/**
+ * The size of a digit, in studs.
+ *
+ * @example
+ * ```ts
+ * import { GLYPH } from "@johnmorrisdotca/tsumiki-bricks";
+ *
+ * console.log(GLYPH.wide, GLYPH.high);
+ * ```
+ */
 export const GLYPH = { wide: 7, high: 12 } as const;
-/** One brick of a digit, by its middle, from the lower left corner of the digit, in studs. */
+
+/**
+ * One brick of a digit, by its middle, measured in studs from the lower left corner of the digit.
+ *
+ * @example
+ * ```ts
+ * import { glyph, type GlyphBrick } from "@johnmorrisdotca/tsumiki-bricks";
+ *
+ * const first: GlyphBrick = glyph("8").bricks[0];
+ * console.log(first.x, first.y, first.w, first.h);
+ * ```
+ */
 export interface GlyphBrick {
+  /** The middle, from the left. */
   x: number;
+  /** The middle, from below. */
   y: number;
+  /** Studs from side to side. */
   w: number;
+  /** Studs from top to bottom. */
   h: number;
-  /** part of the dark plate behind, which is half a stud larger all round */ plate: boolean;
+  /** True for the dark plate behind, which is half a stud larger all round. */
+  plate: boolean;
 }
+
+/**
+ * A digit, a colon or a minus sign as bricks.
+ *
+ * @example
+ * ```ts
+ * import { type Glyph, glyph } from "@johnmorrisdotca/tsumiki-bricks";
+ *
+ * const seven: Glyph = glyph("7");
+ * console.log(seven.wide, seven.bricks.length);
+ * ```
+ */
 export interface Glyph {
-  /** studs from side to side */ wide: number;
+  /** Studs from side to side. */
+  wide: number;
+  /** The bricks, the plate behind first. */
   bricks: readonly GlyphBrick[];
 }
-/** What `glyph` can write, besides the space. */
+
+/**
+ * What `glyph` can write, besides the space.
+ *
+ * @example
+ * ```ts
+ * import { CHARACTERS } from "@johnmorrisdotca/tsumiki-bricks";
+ *
+ * console.log([..."10:45"].every((char) => CHARACTERS.includes(char)));
+ * ```
+ */
 export const CHARACTERS = "0123456789:-";
 const made = new Map<string, Glyph>();
 
@@ -114,7 +165,20 @@ function cover(has: (x: number, y: number) => boolean, wide: number, high: numbe
   return bricks;
 }
 
-/** A digit, a colon or a minus as bricks. The same place always gets the same brick, so a change keeps what two digits share. Anything else is an empty space. */
+/**
+ * A digit, a colon or a minus sign as bricks.
+ * The same place always gets the same brick, so a change keeps what two digits share.
+ *
+ * @param char - One character of `CHARACTERS`.
+ * @returns Its bricks. Any other character is an empty space without bricks.
+ * @example
+ * ```ts
+ * import { glyph } from "@johnmorrisdotca/tsumiki-bricks";
+ *
+ * const four = glyph("4").bricks.filter((brick) => !brick.plate);
+ * console.log(four.length);
+ * ```
+ */
 export function glyph(char: string): Glyph {
   const old = made.get(char);
   if (old) return old;

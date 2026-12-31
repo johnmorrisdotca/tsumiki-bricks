@@ -1,21 +1,59 @@
 import { Mesh, PlaneGeometry, ShaderMaterial, SRGBColorSpace, type Texture, Vector2, Vector3 } from "three";
 import { SHADES } from "./colors.ts";
 
+/**
+ * What a wall of bricks shows, and how it is built. Only `texture` is needed.
+ *
+ * @example
+ * ```ts
+ * import { brickPicture, type PictureOptions } from "@johnmorrisdotca/tsumiki-bricks/three";
+ * import { DataTexture } from "three";
+ *
+ * const o: PictureOptions = { texture: new DataTexture(new Uint8Array([200, 40, 30, 255]), 1, 1), across: 48 };
+ * console.log(brickPicture(o).down);
+ * ```
+ */
 export interface PictureOptions {
-  /** what to show: an image, a canvas, a video or the picture of another scene */ texture: Texture;
-  /** bricks from side to side */ across?: number;
-  /** bricks from top to bottom; left out, for a picture of 16 to 9 */ down?: number;
-  /** seconds in which the wall builds itself, 0 for ready at once */ build?: number;
-  /** true for a texture with linear light, such as a render target; left out, it goes by the texture's colour space */ linear?: boolean;
+  /** What to show: an image, a canvas, a video or the picture of another scene. */
+  texture: Texture;
+  /** Bricks from side to side; 96 if left out. */
+  across?: number;
+  /** Bricks from top to bottom; left out, for a picture of 16 to 9. */
+  down?: number;
+  /** Seconds in which the wall builds itself, 0 for ready at once. */
+  build?: number;
+  /** True for a texture with linear light, such as a render target; left out, it goes by the texture's colour space. */
+  linear?: boolean;
 }
+
+/**
+ * A wall of bricks that is ready to put into a scene.
+ *
+ * @example
+ * ```ts
+ * import { type BrickPicture, brickPicture } from "@johnmorrisdotca/tsumiki-bricks/three";
+ * import { Texture } from "three";
+ *
+ * const wall: BrickPicture = brickPicture({ texture: new Texture(), build: 4 });
+ * wall.rebuild();
+ * console.log(wall.update(0));
+ * ```
+ */
 export interface BrickPicture {
-  /** The wall: its middle at 0, facing +z. One unit is one stud. */ root: Mesh<PlaneGeometry, ShaderMaterial>;
+  /** The wall: its middle at 0, facing +z. One unit is one stud. */
+  root: Mesh<PlaneGeometry, ShaderMaterial>;
+  /** Bricks from side to side. */
   across: number;
+  /** Bricks from top to bottom. */
   down: number;
-  /** Shows something else. */ setTexture(texture: Texture, linear?: boolean): void;
-  /** Takes the wall apart; it builds itself again from the next `update`. */ rebuild(): void;
-  /** Moves the time on. Gives back true while the wall is being built. */ update(seconds: number): boolean;
-  /** Frees the wall. The texture stays yours. */ dispose(): void;
+  /** Shows something else. */
+  setTexture(texture: Texture, linear?: boolean): void;
+  /** Takes the wall apart; it builds itself again from the next `update`. */
+  rebuild(): void;
+  /** Moves the time on. Gives back true while the wall is being built. */
+  update(seconds: number): boolean;
+  /** Frees the wall. The texture stays yours. */
+  dispose(): void;
 }
 const VERTEX =
   "varying vec2 vU; varying vec3 vP, vN; void main(){ vU = uv; vP = (modelMatrix*vec4(position, 1.)).xyz; vN = normalize(mat3(modelMatrix)*normal); gl_Position = projectionMatrix*viewMatrix*vec4(vP, 1.); }";
@@ -41,8 +79,19 @@ void main(){
 const isLinear = (texture: Texture) => texture.colorSpace === SRGBColorSpace && !("isVideoTexture" in texture);
 
 /**
- * Any picture as a wall of bricks, live: each brick takes the colour behind it, or rather the nearest one there is in plastic, and two neighbours of the same colour are one longer brick.
+ * Any picture as a wall of bricks, live. Each brick takes the nearest colour there is in plastic, and two neighbours of the same colour are one longer brick.
  * The graphics card does the work, so a video or another scene costs no more than a photograph.
+ *
+ * @param o - The texture, the number of bricks and the building time.
+ * @returns The wall. Put its `root` into your scene.
+ * @example
+ * ```ts
+ * import { brickPicture } from "@johnmorrisdotca/tsumiki-bricks/three";
+ * import { Texture } from "three";
+ *
+ * const wall = brickPicture({ texture: new Texture(), across: 64 }); // or a VideoTexture, or a render target's texture
+ * console.log(wall.across, wall.down);
+ * ```
  */
 export function brickPicture({
   texture,

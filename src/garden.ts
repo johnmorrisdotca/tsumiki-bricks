@@ -2,10 +2,31 @@ import { Quaternion, Vector3 } from "three";
 import { type Bricks, WAVE } from "./build.ts";
 import type { Color } from "./colors.ts";
 
-/** Things that grow, all from ordinary bricks. Heights are in plates, places in studs. */
 const TAU = Math.PI * 2;
+
+/**
+ * Things that grow, all from ordinary bricks: corals, anemones, kelp, grass, sea stars and rocks.
+ * Heights are in plates, places in studs.
+ *
+ * @param b - The set to build in.
+ * @param h - The height of the ground at a place, in plates; level ground if left out.
+ * @example
+ * ```ts
+ * import { Bricks, Garden } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const set = new Bricks({ seed: 5 });
+ * const garden = new Garden(set);
+ * garden.stag(0, 0, "coral", "white");
+ * garden.kelp(6, 0, 20);
+ * garden.rock(-7, 0, 3, 9, 2);
+ * set.done();
+ * console.log(set.root.children.length);
+ * ```
+ */
 export class Garden {
-  readonly b: Bricks; /** height of the ground in plates */
+  /** The set that it builds in. */
+  readonly b: Bricks;
+  /** The height of the ground at a place, in plates. */
   readonly h: (x: number, z: number) => number;
   constructor(b: Bricks, h: (x: number, z: number) => number = () => 0) {
     this.b = b;
@@ -212,7 +233,24 @@ export class Garden {
     });
   }
 }
-/** Columns of clear round bricks that rise to the surface. Give `done` the matching `rise`. */
+
+/**
+ * Columns of clear balls that rise to the surface.
+ *
+ * @param b - The set to build in.
+ * @param at - Where the columns stand, as pairs of x and z.
+ * @param per - Bubbles in a column.
+ * @param high - How far they rise, in studs. Give `done` the matching `rise`.
+ * @example
+ * ```ts
+ * import { Bricks, bubbles } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const set = new Bricks();
+ * bubbles(set, [[0, 0]], 12, 30);
+ * set.done({ rise: [0, 30] });
+ * console.log(set.root.children.length);
+ * ```
+ */
 export function bubbles(b: Bricks, at: [number, number][], per: number, high: number) {
   for (const [x, z] of at)
     for (let i = 0; i < per; i++) {
@@ -224,7 +262,29 @@ export function bubbles(b: Bricks, at: [number, number][], per: number, high: nu
       });
     }
 }
-/** Water made of clear plates. They rise and fall by whole steps of a plate, so waves look built. */
+
+/**
+ * Water made of clear plates. They rise and fall by whole steps of a plate, so waves look built.
+ *
+ * @param b - The set to build in.
+ * @param x0 - The left edge, in studs.
+ * @param x1 - The right edge.
+ * @param z0 - The back edge.
+ * @param z1 - The front edge.
+ * @param y - The height of the surface, in studs.
+ * @param c - The colour at each place.
+ * @param size - Studs along the side of a plate.
+ * @param glow - How much light the plates give; see `Part`.
+ * @example
+ * ```ts
+ * import { Bricks, sea } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const set = new Bricks();
+ * sea(set, -16, 16, -8, 8, 0, () => "aqua");
+ * set.done();
+ * console.log(set.root.children.length);
+ * ```
+ */
 export function sea(
   b: Bricks,
   x0: number,

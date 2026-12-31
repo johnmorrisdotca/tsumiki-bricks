@@ -7,6 +7,23 @@ import { hull, PANE, peg } from "./town.ts";
 const X = new Vector3(1, 0, 0);
 const Z = new Vector3(0, 0, 1);
 
+/**
+ * A sailing boat with a mainsail, a jib and one person.
+ * It floats at height 0 of the set, with the bow towards +x.
+ *
+ * @param b - The set to build in.
+ * @param c - The main colour; red if left out.
+ * @returns The same set, for further calls.
+ * @example
+ * ```ts
+ * import { Bricks, sailboat } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const harbour = new Bricks();
+ * const boat = sailboat(harbour.part(0, 0, 0), "red"); // a part of its own can rock
+ * harbour.done();
+ * console.log(boat.root.children.length);
+ * ```
+ */
 export function sailboat(b: Bricks, c: Color = "red"): Bricks {
   hull(b, 16, 6, c, { stripe: "white", deep: 7 });
   b.free(1, 9, 0, 0.5, 15, 0.5, "brown", { form: "round" });
@@ -19,10 +36,27 @@ export function sailboat(b: Bricks, c: Color = "red"): Bricks {
   return b;
 }
 
+/**
+ * A tugboat with a wheelhouse, a funnel and old tyres along its sides.
+ * It floats at height 0 of the set, with the bow towards +x.
+ *
+ * @param b - The set to build in.
+ * @param c - The main colour; blue if left out.
+ * @returns The same set, for further calls.
+ * @example
+ * ```ts
+ * import { Bricks, tugboat } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const harbour = new Bricks();
+ * const boat = tugboat(harbour.part(0, 0, 0), "blue"); // a part of its own can rock
+ * harbour.done();
+ * console.log(boat.root.children.length);
+ * ```
+ */
 export function tugboat(b: Bricks, c: Color = "blue"): Bricks {
   hull(b, 13, 6, c, { rim: "yellow", stripe: "yellow", high: 5 });
   b.put(-3, 4, -2, 5, 8, 4, "white").put(-3, 12, -2, 5, 1, 4, "red");
-  for (const x of [-2.2, -0.4, 1.2]) b.free(x, 3, 2.02, 1.1, 1.1, 0.2, PANE, { glow: -5 });
+  for (const x of [-2.2, -0.4, 1.2]) b.free(x, 3, 2.02, 1.1, 1.1, 0.2, PANE, { glow: -14 });
   b.put(-2, 13, -1, 2, 6, 2, "black", { form: "round" }).put(-2, 17, -1, 2, 1, 2, "red", { form: "round" });
   const lying = new Quaternion().setFromAxisAngle(X, Math.PI / 2);
   for (const x of [-4, 0, 3.6]) b.free(x, 0.7, 3.1, 1.5, 1.5, 0.5, "black", { form: "round", q: lying });
@@ -30,7 +64,23 @@ export function tugboat(b: Bricks, c: Color = "blue"): Bricks {
   return b;
 }
 
-/** A trading boat of the Gulf, with one slanting sail. */
+/**
+ * A trading boat of the Gulf, with one slanting sail.
+ * It floats at height 0 of the set, with the bow towards +x.
+ *
+ * @param b - The set to build in.
+ * @param c - The main colour; red if left out.
+ * @returns The same set, for further calls.
+ * @example
+ * ```ts
+ * import { Bricks, dhow } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const harbour = new Bricks();
+ * const boat = dhow(harbour.part(0, 0, 0), "red"); // a part of its own can rock
+ * harbour.done();
+ * console.log(boat.root.children.length);
+ * ```
+ */
 export function dhow(b: Bricks, c: Color = "red"): Bricks {
   hull(b, 19, 6, "brown", { rim: "bark", stripe: "lemon", deep: 7, high: 6, sharp: 0.75 });
   b.put(-9, 6, -2, 5, 3, 4, "brown").put(-9, 9, -2, 5, 1, 4, "gold");
@@ -47,7 +97,23 @@ export function dhow(b: Bricks, c: Color = "red"): Bricks {
   return b;
 }
 
-/** An open boat with a roof on four posts. */
+/**
+ * An open boat with a roof on four posts and two people.
+ * It floats at height 0 of the set, with the bow towards +x.
+ *
+ * @param b - The set to build in.
+ * @param c - The main colour; teal if left out.
+ * @returns The same set, for further calls.
+ * @example
+ * ```ts
+ * import { Bricks, waterTaxi } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const harbour = new Bricks();
+ * const boat = waterTaxi(harbour.part(0, 0, 0), "teal"); // a part of its own can rock
+ * harbour.done();
+ * console.log(boat.root.children.length);
+ * ```
+ */
 export function waterTaxi(b: Bricks, c: Color = "teal"): Bricks {
   hull(b, 11, 4, "tan", { rim: c, stripe: "white", deep: 3, high: 3 });
   for (const [x, z] of [
@@ -63,6 +129,23 @@ export function waterTaxi(b: Bricks, c: Color = "teal"): Bricks {
   return b;
 }
 
+/**
+ * A small open boat with one person.
+ * It floats at height 0 of the set, with the bow towards +x.
+ *
+ * @param b - The set to build in.
+ * @param c - The main colour; green if left out.
+ * @returns The same set, for further calls.
+ * @example
+ * ```ts
+ * import { Bricks, rowingBoat } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const harbour = new Bricks();
+ * const boat = rowingBoat(harbour.part(0, 0, 0), "green"); // a part of its own can rock
+ * harbour.done();
+ * console.log(boat.root.children.length);
+ * ```
+ */
 export function rowingBoat(b: Bricks, c: Color = "green"): Bricks {
   hull(b, 8, 4, c, { deep: 3, high: 3, rim: "lemon" });
   peg(b, -1, 1, 0, "red", "bone");

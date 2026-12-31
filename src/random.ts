@@ -1,4 +1,16 @@
-/** A row of numbers from 0 to 1 that is the same each time for the same seed, so that the same code gives the same bricks. */
+/**
+ * Random numbers that are the same each time for the same seed, so that the same code gives the same bricks.
+ *
+ * @param seed - Any whole number; 1 if left out.
+ * @returns A function that gives the next number, from 0 up to but not including 1.
+ * @example
+ * ```ts
+ * import { random } from "@johnmorrisdotca/tsumiki-bricks";
+ *
+ * const next = random(7);
+ * console.log(next(), next());
+ * ```
+ */
 export function random(seed = 1): () => number {
   let a = Math.imul(seed ^ 0x9e3779b9, 0x85ebca6b);
   return () => {

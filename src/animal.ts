@@ -4,23 +4,65 @@ import { type Color, hexOf, type Paint } from "./colors.ts";
 import type { Joints } from "./plastic.ts";
 import { EDGE, type Form, form, KNOB } from "./shapes.ts";
 
-/** An animal as one shape: its middle is at 0, its head looks to +x, and one unit is one stud. */
+/**
+ * An animal as one shape. Its middle is at 0, its head looks to +x, and one unit is one stud.
+ *
+ * @example
+ * ```ts
+ * import { animalShape, type Shape } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const koi: Shape = animalShape("koi");
+ * console.log(koi.long, koi.joints.at);
+ * ```
+ */
 export interface Shape {
-  geometry: BufferGeometry /** length in studs */;
+  /** All bricks as one geometry, with the attributes that the joints need. */
+  geometry: BufferGeometry;
+  /** Its length in studs. */
   long: number;
-  joints: Joints /** see-through */;
+  /** Where it bends. */
+  joints: Joints;
+  /** True for see-through animals. */
   clear: boolean;
 }
 
-/** A piece of an animal, in studs, head to +x. `seg` counts the joints between it and the body; `flap` puts it on a hinge at height `hy`, depth `hz`. */
+/**
+ * A piece of an animal, in studs, with the head towards +x.
+ *
+ * @example
+ * ```ts
+ * import { Beast, type Piece } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const fin: Partial<Piece> = { flap: 1, hy: 0, hz: 1 };
+ * console.log(new Beast().add(3, 0, 2, 2, 0.33, 2, "orange", fin).recs.length);
+ * ```
+ */
 export interface Piece extends Rec {
+  /** How many joints lie between it and the body. */
   seg?: number;
+  /** Puts it on a hinge, on the left (-1) or on the right (1). */
   flap?: -1 | 1;
+  /** The height of that hinge. */
   hy?: number;
+  /** The depth of that hinge. */
   hz?: number;
 }
 const key = (x: number, y: number, z: number) => `${x},${y},${z}`;
 
+/**
+ * Collects the bricks of an animal of your own and makes them into one shape with joints.
+ * The animals of this package are made with it.
+ *
+ * @example
+ * ```ts
+ * import { Beast } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const fish = new Beast()
+ *   .body(9, [-3, 3], (x, y) => [x > 6 ? "white" : "orange", y === 0 ? 3 : 1])
+ *   .eyes(7, 0.2, 1.5, 0.4);
+ * console.log(fish.recs.length);
+ * ```
+ */
 export class Beast {
   readonly recs: Piece[] = [];
   private full = new Set<string>();

@@ -1,4 +1,13 @@
-/** The colours of the plastic. Any other CSS hex colour works wherever a colour is asked for. */
+/**
+ * The colours of the plastic, by name. Any other CSS hex colour works wherever a colour is asked for.
+ *
+ * @example
+ * ```ts
+ * import { COLORS } from "@johnmorrisdotca/tsumiki-bricks";
+ *
+ * for (const [name, hex] of Object.entries(COLORS)) console.log(name, hex);
+ * ```
+ */
 export const COLORS = {
   white: "#eeeeea",
   bone: "#e2d6b0",
@@ -33,12 +42,57 @@ export const COLORS = {
   metal: "#aeb6ba",
   brass: "#c98f24",
 } as const;
+
+/**
+ * The name of a colour in `COLORS`.
+ *
+ * @example
+ * ```ts
+ * import { COLORS, type Color } from "@johnmorrisdotca/tsumiki-bricks";
+ *
+ * const color: Color = "teal";
+ * console.log(COLORS[color]);
+ * ```
+ */
 export type Color = keyof typeof COLORS;
-/** A colour by its name here, or as a hex colour. */
+
+/**
+ * A colour by its name in `COLORS`, or as a hex colour.
+ *
+ * @example
+ * ```ts
+ * import { hexOf, type Paint } from "@johnmorrisdotca/tsumiki-bricks";
+ *
+ * const paints: Paint[] = ["red", "#123456"];
+ * console.log(paints.map(hexOf));
+ * ```
+ */
 export type Paint = Color | `#${string}`;
+
+/**
+ * The hex colour of a paint.
+ *
+ * @param color - A name from `COLORS`, or a hex colour.
+ * @returns The hex colour. A hex colour comes back as it is.
+ * @example
+ * ```ts
+ * import { hexOf } from "@johnmorrisdotca/tsumiki-bricks";
+ *
+ * console.log(hexOf("gold"), hexOf("#123456"));
+ * ```
+ */
 export const hexOf = (color: Paint): string => COLORS[color as Color] ?? color;
 
-/** The shades that a picture is made in: the plastic's own colours, and those between them that water, leaves and skin need. */
+/**
+ * The shades that a picture is made in: the plastic's own colours, and those between them that water, leaves and skin need.
+ *
+ * @example
+ * ```ts
+ * import { COLORS, SHADES } from "@johnmorrisdotca/tsumiki-bricks";
+ *
+ * console.log(SHADES.length, Object.keys(COLORS).length);
+ * ```
+ */
 export const SHADES: readonly string[] = [
   ...Object.values(COLORS),
   "#06182c",

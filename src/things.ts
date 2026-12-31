@@ -103,7 +103,21 @@ const MAKE: Record<ThingId, (b: Bricks) => void> = {
   },
 };
 
-/** Something ready to put into a scene: a house with its garden, a tree, a boat or a piece of reef. The same seed gives the same bricks. */
+/**
+ * Something ready to put into a scene: a house with its garden, a tree, a boat or a piece of reef.
+ *
+ * @param id - Which thing; `THINGS` lists them.
+ * @param o - `seed`: the same number gives the same bricks.
+ * @returns The finished set. Put its `root` into your scene.
+ * @example
+ * ```ts
+ * import { thing } from "@johnmorrisdotca/tsumiki-bricks/three";
+ *
+ * const house = thing("town-house", { seed: 2 }).build(4); // puts itself together in four seconds
+ * house.update(1);
+ * console.log(house.root.children.length);
+ * ```
+ */
 export function thing(id: ThingId, o: { seed?: number } = {}): Bricks {
   const b = new Bricks(o);
   MAKE[id](b);
