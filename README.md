@@ -20,8 +20,8 @@
 <em>On a desk: choose a model, turn it, and copy the code.</em>
 </p>
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/tsumiki-bricks/main/docs/images/hero-phone-dark.webp"><img src="https://raw.githubusercontent.com/johnmorrisdotca/tsumiki-bricks/main/docs/images/hero-phone-light.webp" alt="The demo on a phone: a clownfish of bricks with buttons to turn it, light it and let it swim" width="260"></picture>
-<em>On a phone, the model comes first and its buttons follow.</em>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/tsumiki-bricks/main/docs/images/hero-phone-dark.webp"><img src="https://raw.githubusercontent.com/johnmorrisdotca/tsumiki-bricks/main/docs/images/hero-phone-light.webp" alt="The demo on a phone: the search and the kinds, and under them a clownfish of bricks with its buttons" width="260"></picture>
+<em>On a phone: the kinds, then the model with its buttons.</em>
 </p>
 
 ## In 30 seconds / 30秒で始める
@@ -149,37 +149,9 @@ frame(500);
 
 ### From a CDN / CDN から使う
 
-An import map makes the page and the package share one copy of `three`.
+With an import map, a page with no build shares one copy of `three` with `https://cdn.jsdelivr.net/npm/@johnmorrisdotca/tsumiki-bricks@0/dist/three.js`. The [guide](https://johnmorrisdotca.github.io/tsumiki-bricks/docs/guides/pages-and-bundlers.html) has a whole page to copy.
 
-インポートマップを使うと、ページとパッケージが同じ `three` を使います。
-
-```html
-<canvas id="bricks" width="480" height="320"></canvas>
-<script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
-      "@johnmorrisdotca/tsumiki-bricks/three": "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/tsumiki-bricks@0/dist/three.js"
-    }
-  }
-</script>
-<script type="module">
-  import * as THREE from "three";
-  import { animal } from "@johnmorrisdotca/tsumiki-bricks/three";
-
-  const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("bricks"), antialias: true, alpha: true });
-  const camera = new THREE.PerspectiveCamera(30, 480 / 320, 1, 600);
-  camera.position.set(24, 16, 40);
-  camera.lookAt(0, 0, 0);
-  const scene = new THREE.Scene();
-  const fish = animal("clownfish");
-  scene.add(new THREE.HemisphereLight("#dfeeff", "#887766", 4), fish.root);
-  renderer.setAnimationLoop((ms) => {
-    fish.update(ms / 1000);
-    renderer.render(scene, camera);
-  });
-</script>
-```
+インポートマップを使うと、ビルドなしのページでも同じ `three` を使えます。そのまま使えるページが[ガイド](https://johnmorrisdotca.github.io/tsumiki-bricks/docs/ja/guides/pages-and-bundlers.html)にあります。
 
 ### With a bundler and TypeScript / バンドラーと TypeScript
 
@@ -219,17 +191,6 @@ house(set, -4, 0, -6, { w: 8, d: 7, floors: 2, wall: "sky" });
 tree(set, 8, 0, -6, { kind: "fir", high: 5 });
 set.done();
 console.log(set.root.children.length); // a few meshes for all bricks
-```
-
-### A shape filled with bricks / 形をブロックで埋める
-
-```js
-import { Bricks } from "@johnmorrisdotca/tsumiki-bricks/three";
-
-const ball = new Bricks().solid({ x: [-6, 6], y: [-18, 18], z: [-6, 6] }, (x, y, z) =>
-  Math.hypot(x + 0.5, (y + 1.5) / 3, z + 0.5) < 5.6 ? "coral" : null,
-);
-console.log(ball.recs.length); // hollow: only what can be seen
 ```
 
 ### A film in bricks / ブロックで見る動画
