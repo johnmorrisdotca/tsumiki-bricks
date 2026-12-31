@@ -69,7 +69,7 @@
   "scripts": {
     "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.json",
     "site": "pnpm build && node scripts/site.ts",
-    "preview": "node scripts/serve.mjs 8575",
+    "preview": "node scripts/serve.mjs 9725",
     "cards": "pnpm site && node scripts/cards.ts",
     "pictures": "pnpm site && node scripts/readme-pictures.mjs",
     "lint": "biome check .",

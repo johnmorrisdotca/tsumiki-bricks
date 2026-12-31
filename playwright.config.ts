@@ -1,8 +1,8 @@
-// The demo's own tests, in a real browser. `pnpm test:demo` builds the site and runs them on port 8576.
+// The demo's own tests, in a real browser. `pnpm test:demo` builds the site and runs them on port 9726.
 import { SOFTWARE_GL_ARGS } from "@johnmorrisdotca/kazoku-ui/testing";
 import { defineConfig, devices } from "@playwright/test";
 
-const port = Number(process.env.TEST_PORT ?? 8576);
+const port = Number(process.env.TEST_PORT ?? 9726);
 // CHROMIUM names a browser that is already installed
 const chrome = {
   ...devices["Desktop Chrome"],

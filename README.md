@@ -423,7 +423,7 @@ Tsumiki Bricks は、同じサイトのために作られた小さなパッケ�
 
 ```sh no-run
 pnpm install
-pnpm site && pnpm preview   # http://127.0.0.1:8575/
+pnpm site && pnpm preview   # http://127.0.0.1:9725/
 pnpm check                  # lint, types, examples, tests and the README
 pnpm test:demo              # the demo in a browser
 ```

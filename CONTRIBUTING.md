@@ -12,7 +12,7 @@ Thank you for helping. Bug reports, ideas and pull requests are welcome in the [
 - **Whoever makes it gives it back.** Everything with a `root` has a `dispose()` that frees its shapes and materials.
 - **An animal stays under 14,000 triangles;** a test holds it.
 - **People read English and Japanese.** Each name and every word of the demo have both.
-- **Ports.** This package uses 8575 to 8599: the demo on 8575, the tests on 8576. Stop a server by its process id, never by name.
+- **Ports.** This package uses 9725 to 9749: the demo on 9725, the tests on 9726. Stop a server by its process id, never by name.
 - **Needs Node 22.18 or later** to work on it. The TypeScript uses only syntax that can be erased, `import type` for types and `.ts` on relative imports.
 
 ## Where things are
@@ -30,7 +30,7 @@ Thank you for helping. Bug reports, ideas and pull requests are welcome in the [
 ## Commands
 
 ```sh
-pnpm site && pnpm preview   # the demo on http://127.0.0.1:8575/
+pnpm site && pnpm preview   # the demo on http://127.0.0.1:9725/
 pnpm check                  # lint, file lengths, types, the packed package, the examples, tests with coverage, the guides and the README
 pnpm test:demo              # the demo in a real browser: use and accessibility, on a desk and a phone size
 pnpm test:freeze            # that the demo draws nothing at rest and gives back what it takes

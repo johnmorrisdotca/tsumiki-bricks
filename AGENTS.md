@@ -46,7 +46,7 @@ Template: kazoku-ui templates/AGENTS.md. When adopting it, copy it to the repo r
 | Repo | `johnmorrisdotca/tsumiki-bricks` |
 | Board | not set up yet |
 | Title prefix and `--area` | `tsumiki-bricks` |
-| Ports | 8575 to 8599: 8575 the demo, 8576 the tests, 8577 and up anything else (provisional: to be entered in the family's table) |
+| Ports | 9725 to 9749: 9725 the demo, 9726 the tests, 9727 and up anything else |
 | Checks before a push | `pnpm check`, `pnpm test:demo`, `pnpm test:freeze` |
 | Release | `release.yml` → `reusable-release.yml` (first publish needs John's approval) |
 
