@@ -5,6 +5,13 @@ const drawn = async (page) => {
   await page.waitForTimeout(200);
   await page.waitForSelector("#scene[data-still]", { timeout: 90_000 });
 };
+// from the top of the page down to the buttons under the model
+const whole = async (page) => {
+  await drawn(page);
+  const low = await page.locator(".stage").evaluate((one) => one.getBoundingClientRect().bottom + scrollY);
+  await page.setViewportSize({ width: 390, height: Math.ceil(low) });
+  await drawn(page);
+};
 const model = (subject, id, view = "") => ({
   subject,
   views: ["desk"],
@@ -65,7 +72,7 @@ await takePictures({
   only: process.argv.length > 2 ? process.argv.slice(2) : undefined,
   shots: [
     { subject: "hero", views: ["desk"], url: "/town-house/?lang=en", height: 1270, prepare: drawn },
-    { subject: "hero", views: ["phone"], url: "/clownfish/?lang=en", target: ".stage", prepare: drawn },
+    { subject: "hero", views: ["phone"], url: "/clownfish/?lang=en", prepare: whole },
     model("night", "town-house", "&night=1"),
     model("reef", "reef"),
     model("dhow", "dhow"),
